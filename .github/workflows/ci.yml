@@ -23,6 +23,9 @@ jobs:
         with:
           go-version-file: go.mod
 
+      - name: Conferir o build web embutido
+        run: make web-check
+
       - name: Validar projeto
         run: make validate
 

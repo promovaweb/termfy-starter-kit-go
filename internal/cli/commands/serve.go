@@ -23,6 +23,7 @@ import (
 	"github.com/promovaweb/termfy-starter-kit-go/internal/mcpserver"
 	"github.com/promovaweb/termfy-starter-kit-go/internal/server"
 	"github.com/promovaweb/termfy-starter-kit-go/internal/skill"
+	webembed "github.com/promovaweb/termfy-starter-kit-go/internal/web"
 )
 
 func parseServePort(raw string, present bool) (int, bool, error) {
@@ -96,6 +97,7 @@ func ServeCommand(getRoot func() *cli.Command) *cli.Command {
 				PublicURL:    ctx.Options.String("public-url"),
 				HasPublicURL: ctx.Options.Has("public-url"),
 				Providers:    providers,
+				WebFS:        webembed.FS(),
 				Log:          ctx.StderrRaw,
 			}
 			running, err := server.Start(opts)

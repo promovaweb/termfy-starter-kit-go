@@ -1,10 +1,11 @@
 # Instruções para agentes
 
-Este repositório é o starter kit do Termfy: um binário em Go com três modos
+Este repositório é o starter kit do Termfy: um binário em Go com quatro modos
 no mesmo executável. Sem argumentos abre a TUI; com argumentos roda como CLI
 com saída em texto ou `--json`; `<bin> mcp` vira servidor Model Context
-Protocol via stdio. A série 0.1 não tem modo web. Ele é um template do
-GitHub; projetos derivados herdam esta estrutura.
+Protocol via stdio; `<bin> serve` sobe o painel web, a API HTTP, o MCP por
+HTTP e o OAuth 2.1. Ele é um template do GitHub; projetos derivados herdam
+esta estrutura.
 
 As skills que ensinam a evoluir este projeto vêm do framework
 [`promovaweb/termfy`](https://github.com/promovaweb/termfy) e estão
@@ -129,7 +130,7 @@ make validate
 ```
 
 Encadeia formato, `go vet`, testes, o teste dos stubs, `docs-check`,
-`skills-check`, `agents-check`, `opencli-check` e `build`. Quando o registry
+`skills-check`, `agents-check`, `opencli-check`, `web-check` e `build`. O painel web fica em `web/`. O build dele roda com `make web` e grava `internal/web/dist/`, que é versionado e embutido com `go:embed`. Depois de alterar `web/`, rode `make web`. O `make web-check` compara o hash das fontes com o build gravado, sem Bun, e acusa um `dist/` desatualizado. Quem usa o template compila com `go build`, sem Node e sem Bun. Quando o registry
 de commands mudar, rode `make opencli` antes e revise o diff de
 `docs/opencli.json`. Confira `git status --short` ao final e preserve
 mudanças que já existiam.

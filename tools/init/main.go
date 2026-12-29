@@ -8,9 +8,12 @@
 //
 // Rewrites termfy.toml (identity, version, starter_kit and links), the module
 // path in go.mod and in every Go import, and the literal mentions of the
-// previous bin and title in README.md, AGENTS.md, CLAUDE.md, .env.example
-// and .github/workflows/*.yml. It does not touch docs/, which reads the
-// identity from the manifest at runtime.
+// previous bin and title in README.md, AGENTS.md, CLAUDE.md, .env.example,
+// web/package.json and .github/workflows/*.yml. It does not touch docs/,
+// which reads the identity from the manifest at runtime, nor
+// internal/web/dist/: the embedded panel takes its title, links and
+// version from /api/v1/about, so a renamed project serves its own name
+// with no web rebuild.
 //
 // When the previous identity is the template itself (termfy), the new
 // project starts at version 0.1.0 with a fresh CHANGELOG.md, the template
@@ -294,7 +297,7 @@ func RunInit(root string, opts Options) ([]string, error) {
 				return walkErr
 			}
 			if entry.IsDir() {
-				if entry.Name() == ".git" || entry.Name() == "dist" {
+				if entry.Name() == ".git" || entry.Name() == "dist" || entry.Name() == "node_modules" {
 					return filepath.SkipDir
 				}
 				return nil
@@ -325,7 +328,7 @@ func RunInit(root string, opts Options) ([]string, error) {
 		}
 	}
 
-	targets := []string{".env.example", ".goreleaser.yaml", "Makefile", "README.md", "CONTRIBUTING.md", "AGENTS.md"}
+	targets := []string{".env.example", ".goreleaser.yaml", "Makefile", "README.md", "CONTRIBUTING.md", "AGENTS.md", filepath.Join("web", "package.json")}
 	if !fromTemplate {
 		targets = append(targets, "CHANGELOG.md")
 	}

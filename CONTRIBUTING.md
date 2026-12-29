@@ -16,6 +16,7 @@ repositório. Mantenha uma issue por mudança.
 
 - Go 1.27 ou superior.
 - `make`, `git` e `npx` (só para instalar e atualizar as skills).
+- Bun, só para reconstruir o painel web com `make web`.
 - GoReleaser 2.20.7 para conferir a configuração de release.
 
 ## Rodar em desenvolvimento
@@ -42,8 +43,12 @@ internal/skill/      documentação embutida e referência gerada
 internal/mcpserver/  servidor MCP via stdio, tools, resources e prompts
 internal/tui/        shell, componentes, tema e ícones
 internal/tui/screens/ uma aba por arquivo
+internal/auth/       usuários, tokens de API e OAuth 2.1 no cofre
+internal/server/     serve, API /api/v1, MCP por HTTP e OAuth
+internal/web/        build do painel embutido por go:embed (dist/ versionado)
+web/                 fontes React do painel, com build e testes próprios
 template/            stubs de command, tool, screen e banco (build tag termfytemplate)
-tools/               init, checkdocs, checkskills, checkagents e checkopencli
+tools/               init, checkdocs, checkskills, checkagents, checkopencli e checkweb
 docs/                documentação embutida e opencli.json
 ```
 
@@ -57,7 +62,9 @@ make validate
 
 O alvo `validate` encadeia formato (`gofmt`), `go vet`, testes, o teste dos
 stubs com a tag `termfytemplate`, as conferências de documentação, skills e
-agentes, a conferência do OpenCLI e o build. Quando o registry de commands
+agentes, a conferência do OpenCLI, a conferência do build web (`web-check`,
+sem Bun) e o build. Depois de alterar `web/`, rode `make web` para regravar
+`internal/web/dist/`. Quando o registry de commands
 mudar, rode `make opencli` antes e revise o diff de `docs/opencli.json`.
 
 Comandos úteis:

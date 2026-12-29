@@ -1,6 +1,6 @@
 BIN ?= termfy
 
-.PHONY: dev test test-template vet fmt validate build build-all opencli opencli-check docs-check skills-check agents-check skills-install skills-update init
+.PHONY: dev test test-template vet fmt validate build build-all opencli opencli-check docs-check skills-check agents-check skills-install skills-update init web web-check
 
 dev:
 	go run . $(ARGS)
@@ -32,7 +32,13 @@ skills-check:
 agents-check:
 	go run ./tools/checkagents
 
-validate: fmt vet test test-template docs-check skills-check agents-check opencli-check build
+web:
+	cd web && bun install --frozen-lockfile && bun run build
+
+web-check:
+	go run ./tools/checkweb
+
+validate: fmt vet test test-template docs-check skills-check agents-check opencli-check web-check build
 
 build:
 	mkdir -p dist

@@ -1,0 +1,2 @@
+# Generated web build, embedded by the Go binary. Built with `make web`.
+internal/web/dist/** linguist-generated=true

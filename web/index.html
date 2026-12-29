@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="web-source-hash" content="dev" />
+    <title>Web app</title>
+    <link rel="icon" type="image/svg+xml" href="./brand/icon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./brand/icon-32.png" />
+    <link rel="apple-touch-icon" href="./brand/icon-180.png" />
+    <link rel="stylesheet" href="./styles/app.css" />
+    <script>
+      // Resolves the theme before first paint: ?theme= wins, then the saved choice, then the system.
+      // The app sets the document title from /api/v1/about once it loads.
+      (function () {
+        try {
+          var forced = new URLSearchParams(location.search).get("theme");
+          var saved = localStorage.getItem("web.theme");
+          var choice = forced === "light" || forced === "dark" ? forced : saved || "system";
+          var dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.dataset.theme = dark ? "dark" : "light";
+        } catch (e) {
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>This app needs JavaScript. The CLI and the MCP server work without it.</noscript>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>

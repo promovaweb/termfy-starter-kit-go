@@ -9,7 +9,7 @@ Este repositório é um template do GitHub. Crie o repositório com
 A skill confirma os campos que faltarem, aplica a identidade, confere as
 skills e chama `termfy-clispec` para descrever o binário e `termfy-spec`
 para a primeira spec. O agente executa os comandos internos, regenera o
-OpenCLI e verifica os três modos do binário. A publicação fica com
+OpenCLI e verifica os quatro modos do binário. A publicação fica com
 `termfy-release`, quando você solicitar.
 
 O setup troca a identidade do binário em `termfy.toml`, no caminho do módulo
@@ -30,6 +30,8 @@ go run ./tools/init --name mycli --no-links
 
 Sem `--module`, o caminho novo sai de `--repository` ou troca só o último
 trecho do módulo atual pelo nome do binário.
+
+O painel web não guarda a identidade do binário. O título, os links e a versão vêm de `/api/v1/about` em tempo de execução. O `init` renomeia só o nome em `web/package.json` e não toca em `internal/web/dist/`. O projeto criado compila com `go build` e abre o painel com o próprio nome, sem refazer o build web. Para trocar o logo, substitua os arquivos de `web/brand/`, ajuste a paleta em `web/styles/tokens.css` e rode `make web`. Para manter o painel, o `go build` basta e dispensa Node e Bun.
 
 Os links da lista `[[links]]` no `termfy.toml` (lista de `label` e `url`,
 apenas com `https://`) aparecem no `about`. Eles são herdados na troca de
@@ -55,6 +57,7 @@ Troque pelo seu logo ou apague a pasta.
 | nova key de configuração | schema em `internal/config/settings.go` |
 | novo exit code | `internal/app/exitcodes.go` e `internal/app/errors.go` |
 | créditos e links | `internal/app/manifest.go` e `termfy.toml` |
+| painel web | fontes em `web/`, build com `make web` e `make web-check` na conferência |
 | cores da TUI | `internal/tui/theme.go` (slots ANSI e cores padrão) |
 
 Os stubs usam a build tag `termfytemplate` e ficam fora do binário. Ao

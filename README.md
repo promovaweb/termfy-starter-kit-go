@@ -36,7 +36,7 @@
 <!-- markdownlint-enable MD033 -->
 
 Esqueleto de binário em [Go](https://go.dev) para construir ferramentas de
-terminal com três modos no mesmo executável. É o template do GitHub do
+terminal com quatro modos no mesmo executável. É o template do GitHub do
 framework [Termfy](https://github.com/promovaweb/termfy), e já vem com as
 skills do framework instaladas em `.agents/skills/`.
 
@@ -47,21 +47,15 @@ skills do framework instaladas em `.agents/skills/`.
 | TUI | `termfy` sem argumentos, em terminal interativo | pessoas |
 | CLI | `termfy <command> [options]`, saída em texto ou `--json` | pessoas, scripts e agentes |
 | MCP | `termfy mcp`, servidor Model Context Protocol via stdio | agentes de IA |
+| Web | `termfy serve`, painel no navegador, API HTTP e MCP por HTTP | pessoas, scripts e agentes |
 
-Os três modos compartilham identidade, configuração (`~/.termfy/settings.toml`),
+Os quatro modos compartilham identidade, configuração (`~/.termfy/settings.toml`),
 cofre de credenciais cifrado (`~/.termfy/credentials.json`) e a tabela de
 exit codes. A TUI usa o [Bubble Tea](https://charm.land); o CLI publica sua
 interface no formato [OpenCLI](https://opencli.org); o MCP usa o
 [SDK oficial de Go](https://github.com/modelcontextprotocol/go-sdk).
 
-<!-- template-only:start -->
-
-A série 0.1 não tem modo web: não há `serve`, servidor HTTP, MCP por HTTP
-nem OAuth. Quem precisa do modo web hoje usa o
-[kit em Bun](https://github.com/promovaweb/termfy-starter-kit-bun), que traz
-os quatro modos. O modo web do kit em Go fica para a versão seguinte.
-
-<!-- template-only:end -->
+O modo web entrega o painel embutido, a API em `/api/v1`, o MCP por Streamable HTTP em `/mcp` e o OAuth 2.1 para o ChatGPT e o claude.ai. O painel é o app React de `web/`, embutido no binário. Quem usa o template compila com `go build`, sem Node e sem Bun.
 
 Todo o código é em inglês: arquivos, identificadores, comentários, mensagens,
 commands, options, keys e campos do `--json`. A documentação é em português.
@@ -84,7 +78,7 @@ manutenção. O guia do método e o ebook ficam no
 
 ## Requisitos
 
-Go 1.27 ou superior para compilar a partir do código. Os binários das
+Go 1.27 ou superior para compilar a partir do código. O Bun só é necessário para reconstruir o painel web com `make web`. Os binários das
 releases não precisam de runtime: são executáveis únicos, sem CGO.
 
 ## Instalação
@@ -124,6 +118,8 @@ Overview, Settings, Credentials, Docs e About.
 | `termfy config list\|get\|set\|unset\|path\|schema` | preferências em `settings.toml` |
 | `termfy credentials set\|get\|list\|remove\|status\|clear\|rotate-key` | segredos cifrados em `credentials.json` |
 | `termfy mcp [--list]` | servidor MCP via stdio |
+| `termfy serve` | painel web, API HTTP, MCP por HTTP e OAuth 2.1 |
+| `termfy server user\|token\|oauth\|status\|connect` | usuários, tokens, clientes OAuth e diagnóstico do servidor |
 | `termfy doctor` | diagnóstico de runtime, terminal e configuração |
 | `termfy completion bash\|zsh\|fish` | scripts de completion |
 | `termfy skill [topic]` | documentação embutida |
@@ -185,7 +181,7 @@ cifradas com AES-256-GCM; a master key vem de `TERMFY_MASTER_KEY` ou de
 ```
 
 Tools: `about`, `exit_codes`, `skill`, `config_list`, `config_get`,
-`credentials_status`, `doctor`. Resources: `termfy://about`,
+`credentials_status`, `doctor`, `server_status`. Resources: `termfy://about`,
 `termfy://exit-codes`, `termfy://skill`, `termfy://skill/{topic}`. Prompt:
 `operate`. Nenhuma tool devolve o valor de uma credencial.
 Configuração nos clientes em [docs/mcp.md](docs/mcp.md).

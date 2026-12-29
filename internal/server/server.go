@@ -36,8 +36,8 @@ type Options struct {
 	HasPort      bool
 	PublicURL    string
 	HasPublicURL bool
-	// WebFS provides the static web app assets. When nil and DisableWeb is false,
-	// PlaceholderWebFS() is served until the React app is embedded in W3.
+	// WebFS provides the static web app assets. When nil and DisableWeb is
+	// false, the React build embedded by internal/web is served.
 	WebFS      fs.FS
 	DisableWeb bool
 	// Providers supplies About, Doctor, SkillText and ServerStatus for MCP and /api/v1.
@@ -178,12 +178,12 @@ func NewHandler(ctx *Context, opts Options) (http.Handler, func() error, error) 
 
 	var web *EmbeddedWeb
 	if !opts.DisableWeb {
-		fsys := opts.WebFS
-		if fsys == nil {
-			fsys = PlaceholderWebFS()
-		}
 		var err error
-		web, err = NewEmbeddedWeb(fsys)
+		if opts.WebFS != nil {
+			web, err = NewEmbeddedWeb(opts.WebFS)
+		} else {
+			web, err = defaultEmbeddedWeb()
+		}
 		if err != nil {
 			return nil, nil, err
 		}

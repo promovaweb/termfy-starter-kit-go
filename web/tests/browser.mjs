@@ -1,0 +1,273 @@
+/**
+ * Browser walkthrough of the embedded panel (Playwright, outside
+ * `make validate`).
+ *
+ * Starts the compiled binary in a fresh temporary home on a free port,
+ * then covers setup, login, API tokens, tools, the API console, settings,
+ * the OAuth consent screen and logout in a real Chromium. It also visits
+ * the overview at 1440, 768 and 360 px in the light and dark themes and
+ * fails on horizontal overflow or on any browser console error.
+ *
+ * Usage:
+ *   make build            (repository root, once)
+ *   bun install           (inside web/, once)
+ *   node tests/browser.mjs
+ *
+ * Environment: TERMFY_BIN (binary, default ../../dist/termfy) and
+ * W3_CAPTURES (screenshot directory, default
+ * ~/.cache/tmp/termfy-w3-capturas/). The server is stopped by PID at the
+ * end; one browser runs at a time.
+ */
+import { spawn } from "node:child_process";
+import { createHash, randomBytes } from "node:crypto";
+import { existsSync, mkdirSync, mkdtempSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+
+const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const kitRoot = resolve(webRoot, "..");
+const bin = process.env.TERMFY_BIN ? resolve(process.env.TERMFY_BIN) : join(kitRoot, "dist", "termfy");
+const captures = process.env.W3_CAPTURES || join(homedir(), ".cache/tmp/termfy-w3-capturas");
+const USERNAME = "admin";
+const PASSWORD = "w3-browser-password";
+
+if (!existsSync(bin)) {
+  console.error(`binary not found: ${bin}\nrun \`make build\` at the repository root first`);
+  process.exit(2);
+}
+mkdirSync(captures, { recursive: true });
+
+const failures = [];
+function check(label, ok, detail = "") {
+  console.log(`${ok ? "PASS" : "FAIL"} ${label}${ok || !detail ? "" : `: ${detail}`}`);
+  if (!ok) failures.push(label);
+}
+
+async function assertNoOverflow(page, label) {
+  const overflow = await page.evaluate(() => {
+    const el = document.documentElement;
+    return el.scrollWidth - window.innerWidth;
+  });
+  check(`no horizontal overflow at ${label}`, overflow <= 1, `scrollWidth-innerWidth=${overflow}`);
+}
+
+// ---------------------------------------------------------------- server
+
+const home = mkdtempSync(join(tmpdir(), "termfy-w3-"));
+const server = spawn(bin, ["serve", "--host", "127.0.0.1", "--port", "0"], {
+  env: { ...process.env, TERMFY_HOME: home, TERMFY_MASTER_KEY: "" },
+  stdio: ["ignore", "pipe", "pipe"],
+});
+let serverLog = "";
+server.stderr.on("data", (chunk) => {
+  serverLog += chunk.toString();
+});
+server.stdout.on("data", (chunk) => {
+  serverLog += chunk.toString();
+});
+
+function waitForBanner() {
+  return new Promise((resolvePromise, reject) => {
+    const deadline = setTimeout(() => reject(new Error(`server banner timeout:\n${serverLog}`)), 20000);
+    const tick = () => {
+      const url = /serving on (http:\/\/127\.0\.0\.1:\d+)/.exec(serverLog)?.[1];
+      const code = /enter the code ([A-Z0-9]+)/i.exec(serverLog)?.[1];
+      if (url && code) {
+        clearTimeout(deadline);
+        resolvePromise({ url, code });
+      } else {
+        setTimeout(tick, 100);
+      }
+    };
+    tick();
+  });
+}
+
+let base = "";
+let browser;
+try {
+  const banner = await waitForBanner();
+  base = banner.url;
+  const setupCode = banner.code;
+  console.log(`server ${base} (pid ${server.pid}), home ${home}`);
+
+  browser = await chromium.launch();
+  const consoleErrors = [];
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: "light" });
+  const page = await context.newPage();
+  page.on("console", (msg) => {
+    if (msg.type() === "error") consoleErrors.push(`${page.url()} :: ${msg.text()}`);
+  });
+  page.on("pageerror", (err) => consoleErrors.push(`${page.url()} :: ${err.message}`));
+  const badResponses = [];
+  page.on("response", (res) => { if (res.status() >= 400) { badResponses.push(`${res.status()} ${new URL(res.url()).pathname}`); } });
+  const shot = (name) => page.screenshot({ path: join(captures, name), fullPage: false });
+
+  // ------------------------------------------------------------- setup
+  await page.goto(base + "/");
+  await page.getByRole("heading", { name: "Create the first user" }).waitFor();
+  check("setup screen is the first screen", (await page.title()) !== "");
+  await page.fill("#code", setupCode);
+  await page.fill("#username", USERNAME);
+  await page.fill("#password", PASSWORD);
+  await page.fill("#repeat", PASSWORD);
+  await shot("01-setup-1440-light.png");
+  await page.getByRole("button", { name: "Create user and sign in" }).click();
+  await page.getByRole("heading", { name: "Confirm public address" }).waitFor();
+  await page.getByRole("button", { name: "Skip" }).click();
+  await page.getByRole("heading", { name: "Overview" }).waitFor();
+  check("setup creates the user and opens the overview", true);
+  check("document title comes from /api/v1/about", (await page.title()) === "Termfy", await page.title());
+  await assertNoOverflow(page, "overview after setup");
+
+  // ------------------------------------------------------------ tokens
+  await page.getByRole("link", { name: "API tokens", exact: true }).click();
+  await page.getByRole("heading", { name: "API tokens" }).waitFor();
+  await page.getByRole("button", { name: "New token" }).first().click();
+  await page.getByRole("heading", { name: "New API token" }).waitFor();
+  await page.fill("#token-name", "browser-e2e");
+  await page.getByRole("button", { name: "Create token" }).click();
+  await page.getByRole("heading", { name: "Token created" }).waitFor();
+  const tokenText = await page.locator("span.select-all").first().innerText();
+  check("token is shown once after creation", /^[a-z][a-z0-9-]*_[A-Za-z0-9]+/.test(tokenText.trim()), tokenText.slice(0, 12));
+  await shot("02-token-created-1440-light.png");
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("cell", { name: "browser-e2e" }).waitFor();
+  check("token is listed after creation", true);
+
+  // ------------------------------------------------------------- tools
+  await page.getByRole("link", { name: "Tools", exact: true }).click();
+  await page.getByRole("heading", { name: "Tools" }).waitFor();
+  await page.getByLabel("Filter tools").fill("about");
+  await page.waitForFunction(() => document.body.innerText.includes("about"));
+  await page.locator("li", { hasText: "about" }).getByRole("button", { name: "Run" }).first().click();
+  await page.locator('button[type="submit"]', { hasText: "Run" }).click();
+  await page.getByText("Result").waitFor();
+  const resultText = await page.locator("pre").last().innerText();
+  check("tool run returns a result", resultText.includes("Termfy") || resultText.length > 2, resultText.slice(0, 80));
+  await shot("03-tool-result-1440-light.png");
+  await page.keyboard.press("Escape");
+
+  // ----------------------------------------------------------- console
+  await page.getByRole("link", { name: "API console", exact: true }).click();
+  await page.getByRole("heading", { name: "API console" }).waitFor();
+  await page.waitForFunction(() => {
+    const input = document.querySelector('input[aria-label="Path"]');
+    return input && input.value.includes("/api/v1/");
+  });
+  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByRole("heading", { name: "Response" }).waitFor();
+  const responseText = await page.locator("main").innerText();
+  check("API console answers 200", /\b200\b/.test(responseText));
+  await shot("04-console-1440-light.png");
+
+  // ---------------------------------------------------------- settings
+  await page.getByRole("link", { name: "Settings", exact: true }).click();
+  await page.getByRole("heading", { name: "Settings" }).waitFor();
+  await page.getByLabel("Filter settings").fill("server.trust_proxy");
+  const trustProxy = page.getByRole("switch", { name: "server.trust_proxy" });
+  await trustProxy.waitFor();
+  const before = await trustProxy.getAttribute("data-state");
+  await trustProxy.click();
+  await page.getByText("server.trust_proxy saved").waitFor();
+  const after = await trustProxy.getAttribute("data-state");
+  check("settings switch saves through the API", before !== after, `${before} -> ${after}`);
+  await shot("05-settings-1440-light.png");
+
+  // ------------------------------------------------------ OAuth consent
+  const redirectUri = `${base}/callback`;
+  const registration = await fetch(`${base}/oauth/register`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ client_name: "Browser E2E", redirect_uris: [redirectUri] }),
+  });
+  const client = await registration.json();
+  check("OAuth client registration answers", registration.status === 201 || registration.status === 200, String(registration.status));
+  const verifier = randomBytes(32).toString("base64url");
+  const challenge = createHash("sha256").update(verifier).digest("base64url");
+  const authorize = new URL(`${base}/oauth/authorize`);
+  authorize.search = new URLSearchParams({
+    client_id: client.client_id,
+    response_type: "code",
+    redirect_uri: redirectUri,
+    code_challenge: challenge,
+    code_challenge_method: "S256",
+    resource: `${base}/mcp`,
+    scope: "read write",
+    state: "w3-state",
+  }).toString();
+  await page.goto(authorize.toString());
+  await page.getByRole("heading", { name: /Allow Browser E2E/ }).waitFor();
+  check("OAuth consent shows the client name", true);
+  await shot("06-consent-1440-light.png");
+  await page.getByRole("button", { name: "Allow" }).click();
+  await page.waitForURL(/\/callback\?/);
+  const callback = new URL(page.url());
+  check("consent redirects with an authorization code", Boolean(callback.searchParams.get("code")) && callback.searchParams.get("state") === "w3-state", page.url());
+  const tokenResponse = await fetch(`${base}/oauth/token`, {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "authorization_code",
+      code: callback.searchParams.get("code"),
+      redirect_uri: redirectUri,
+      client_id: client.client_id,
+      code_verifier: verifier,
+      resource: `${base}/mcp`,
+    }),
+  });
+  const tokens = await tokenResponse.json().catch(() => ({}));
+  check("authorization code exchanges for tokens", tokenResponse.status === 200 && Boolean(tokens.access_token), String(tokenResponse.status));
+
+  // ------------------------------------------------------------- logout
+  await page.goto(base + "/");
+  await page.getByRole("heading", { name: "Overview" }).waitFor();
+  await page.getByRole("button", { name: "Log out" }).click();
+  await page.getByRole("heading", { name: "Sign in" }).waitFor();
+  check("logout returns to the login screen", true);
+  await shot("07-login-1440-light.png");
+
+  // -------------------------------------------------------------- login
+  await page.fill("#username", USERNAME);
+  await page.fill("#password", PASSWORD);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("heading", { name: "Overview" }).waitFor();
+  check("login opens the overview again", true);
+
+  // ------------------------------------------- viewports and themes
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate((choice) => localStorage.setItem("web.theme", choice), theme);
+    for (const width of [1440, 768, 360]) {
+      await page.setViewportSize({ width, height: width === 360 ? 740 : 900 });
+      await page.goto(base + "/");
+      await page.getByRole("heading", { name: "Overview" }).waitFor();
+      const applied = await page.evaluate(() => document.documentElement.dataset.theme);
+      check(`theme ${theme} applied at ${width}px`, applied === theme, String(applied));
+      await assertNoOverflow(page, `overview ${width}px ${theme}`);
+      await shot(`painel-${width}-${theme}.png`);
+    }
+  }
+
+  check("no browser console errors", consoleErrors.length === 0, [...consoleErrors, ...badResponses].slice(0, 8).join(" | "));
+  await context.close();
+} catch (err) {
+  failures.push(`walkthrough aborted: ${err.message}`);
+  console.error(err);
+} finally {
+  if (browser) await browser.close().catch(() => undefined);
+  if (server.pid) {
+    try {
+      process.kill(server.pid, "SIGTERM");
+    } catch {
+      // Already stopped.
+    }
+  }
+}
+
+if (failures.length) {
+  console.error(`\nFAIL browser walkthrough: ${failures.length} problem(s)`);
+  process.exit(1);
+}
+console.log(`\nPASS browser walkthrough; screenshots in ${captures}`);

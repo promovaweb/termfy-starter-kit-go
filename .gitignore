@@ -2,6 +2,11 @@
 dist/
 coverage.out
 
+# The embedded web build is versioned: it is part of the Go build.
+!/internal/web/dist/
+!/internal/web/dist/**
+web/node_modules/
+
 # Logs and temporary files
 *.log
 .DS_Store
