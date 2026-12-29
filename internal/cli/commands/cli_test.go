@@ -83,7 +83,7 @@ func TestSkeletonRegistersOnlyExpectedCommands(t *testing.T) {
 		names[i] = c.Name
 	}
 	sort.Strings(names)
-	want := []string{"about", "completion", "config", "credentials", "doctor", "mcp", "server", "skill", "tui"}
+	want := []string{"about", "completion", "config", "credentials", "doctor", "mcp", "serve", "server", "skill", "tui"}
 	if !slices.Equal(names, want) {
 		t.Fatalf("registered commands = %v, want %v", names, want)
 	}
@@ -247,7 +247,7 @@ func TestCLIEndToEnd(t *testing.T) {
 		if err := json.Unmarshal([]byte(r.stdout), &doc); err != nil {
 			t.Fatalf("invalid opencli json: %v", err)
 		}
-		if doc.OpenCLI != "0.1" || doc.Command.Name != m.Bin || len(doc.Command.Commands) != 9 {
+		if doc.OpenCLI != "0.1" || doc.Command.Name != m.Bin || len(doc.Command.Commands) != 10 {
 			t.Fatalf("unexpected opencli doc: %+v", doc)
 		}
 	})

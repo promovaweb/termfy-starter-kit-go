@@ -9,7 +9,7 @@
    │  › cli                 │    │  Convenções                                                                                                                                                      ┃   
    │    tui                 │    │                                                                                                                                                                  ┃   
    │    mcp                 │    │  • termfy <command> [subcommand] [arguments] [options].                                                                                                          ┃   
-   │    web                 │    │  • Options aceitam --key value e --key=value. Não há agrupamento de flags curtas (-abc).                                                                         ┃   
+   │    web                 │    │  • Options aceitam --key value e --key=value. Não há agrupamento de flags curtas (-abc).                                                                         │   
    │    config              │    │  • -- encerra a leitura de options; o que vem depois é argument.                                                                                                 │   
    │    exit-codes          │    │  • Options globais valem em qualquer posição, antes ou depois do command.                                                                                        │   
    │    reference           │    │  • Sem argumentos, em terminal interativo, o binário abre a TUI. Sem TTY, imprime o help e sai com exit code 2.                                                  │   
@@ -52,8 +52,8 @@
                                  │   config list|get|set|unset|path|schema                                       │ Preferências em settings.toml.                                                   │   
                                  │   credentials set|get|list|remove|status|clear|rotate-key                     │ Cofre cifrado em credentials.json.                                               │   
                                  │   mcp [--list]                                                                │ Servidor MCP via stdio, ou listagem do que ele registra.                         │   
+                                 │   serve                                                                       │ Sobe o modo web: API HTTP /api/v1, MCP em /mcp e OAuth 2.1.                      │   
                                  │   skill [topic]                                                               │ Mesmo efeito de --skill.                                                         │   
-                                 │   doctor                                                                      │ Confere runtime Go, TTY, pasta, settings, chave e cofre.                         │   
                                  │                                                                                                                                                                  │   
                                  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯   
                                                                                                                                                                                                         

@@ -182,13 +182,19 @@ func ListUsers() ([]UserInfo, error) {
 	return out, nil
 }
 
+// CheckNewUser validates the username and password of a new account, so the
+// setup form can refuse them before spending the one-time code.
+func CheckNewUser(username, password string) error {
+	if !IsValidUsername(strings.ToLower(strings.TrimSpace(username))) {
+		return app.ErrUsage("Use 2 to 32 lower-case letters, digits, dot, hyphen or underscore for the username.")
+	}
+	return checkPasswordValue(password)
+}
+
 // CreateUser creates a web user and fails when the username is taken.
 func CreateUser(username, password string) (UserInfo, error) {
 	name := strings.ToLower(strings.TrimSpace(username))
-	if !IsValidUsername(name) {
-		return UserInfo{}, app.ErrUsage("Use 2 to 32 lower-case letters, digits, dot, hyphen or underscore for the username.")
-	}
-	if err := checkPasswordValue(password); err != nil {
+	if err := CheckNewUser(name, password); err != nil {
 		return UserInfo{}, err
 	}
 	hash, err := HashPassword(password)

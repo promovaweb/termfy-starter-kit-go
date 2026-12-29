@@ -75,6 +75,7 @@ e no plugin. Depois, confirme a conexão e chame a tool `skill` no cliente.
 | `config_list` | nenhuma | keys de settings.toml em vigor e o schema |
 | `config_get` | `key` | valor da key; `isError` quando não existe |
 | `credentials_status` | nenhuma | file, master key source, count e names |
+| `server_status` | nenhuma | host, port, publicUrl, mcpUrl, running, runningVersion e contagens de autenticação |
 
 Todas as tools declaram `readOnlyHint: true`, porque nenhuma grava.
 Cada campo de entrada tem descrição no schema. As tools com saída

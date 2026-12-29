@@ -1,4 +1,4 @@
-   ▌ Termfy  v0.1.0  Test OS                                                                                            
+   ▌ Termfy  v0.1.1  Test OS                                                                                            
                                                                                                                         
    ╭─ Menu ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮   
    │ 1 ⌂ Overview   2 ⚙ Settings   3 ◈ Credentials   4 ≡ Docs   5 ℹ About                                           │   
@@ -6,7 +6,7 @@
                                                                                                                         
    ╭─ Binary ────────────────────────────────────────────╮    ╭─ Credits ───────────────────────────────────────────╮   
    │                                                     │    │                                                     │   
-   │  Termfy  v0.1.0                                     │    │  Go   https://go.dev                                ┃   
+   │  Termfy  v0.1.1                                     │    │  Go   https://go.dev                                ┃   
    │  Executable   /usr/local/bin/termfy                 │    │  compiler, runtime and standard library             ┃   
    │  Runtime      Go 1.27                               │    │                                                     ┃   
    │  Platform     linux-amd64                           │    │  Cobra   https://cobra.dev                          ┃   
@@ -29,4 +29,4 @@
                                                               ╰─────────────────────────────────────────────────────╯   
                                                                                                                         
                                                                                                                         
-   Termfy v0.1.0  c copy link  ? help  q quit                                                            ^K commands    
+   Termfy v0.1.1  c copy link  ? help  q quit                                                            ^K commands    

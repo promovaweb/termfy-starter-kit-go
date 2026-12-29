@@ -22,6 +22,7 @@ import (
 	"fmt"
 	"html"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"sort"
@@ -38,6 +39,14 @@ const (
 	RefreshTokenDays   = 30
 	CodeTTL            = 60 * time.Second
 	RequestTTL         = 10 * time.Minute
+)
+
+// MaxPendingOAuthRequests and MaxIssuedOAuthCodes bound the in-memory OAuth
+// maps. They are variables so tests can verify the cap without allocating
+// thousands of entries.
+var (
+	MaxPendingOAuthRequests = 1000
+	MaxIssuedOAuthCodes     = 1000
 )
 
 // OAuthScopes lists the scopes an OAuth client may receive.
@@ -87,18 +96,29 @@ type issuedCode struct {
 
 // OAuthContext carries what the OAuth routes need from the server.
 type OAuthContext struct {
-	PublicURL   string
-	SessionUser func(r *http.Request) (string, bool)
-	Resolver    *CIMDResolver
+	PublicURL     string
+	PublicURLFunc func() string
+	SessionUser   func(r *http.Request) (string, bool)
+	ClientAddress func(r *http.Request) string
+	TrustProxy    bool
+	Resolver      *CIMDResolver
+}
+
+func (c OAuthContext) publicURL() string {
+	if c.PublicURLFunc != nil {
+		return c.PublicURLFunc()
+	}
+	return c.PublicURL
 }
 
 var (
-	oauthMu         sync.Mutex
-	pendingByID     = map[string]*pendingRequest{}
-	codesByValue    = map[string]*issuedCode{}
-	tokenLimiter    = NewRateLimiter(60, time.Minute)
-	registerLimiter = NewRateLimiter(20, time.Minute)
-	defaultResolver = NewCIMDResolver()
+	oauthMu          sync.Mutex
+	pendingByID      = map[string]*pendingRequest{}
+	codesByValue     = map[string]*issuedCode{}
+	tokenLimiter     = NewRateLimiter(60, time.Minute)
+	registerLimiter  = NewRateLimiter(20, time.Minute)
+	authorizeLimiter = NewRateLimiter(30, time.Minute)
+	defaultResolver  = NewCIMDResolver()
 )
 
 func resolverOf(ctx OAuthContext) *CIMDResolver {
@@ -122,12 +142,15 @@ func pruneOAuthLocked() {
 	}
 }
 
-// ResetOAuthMemory clears the in-memory requests and codes (tests).
+// ResetOAuthMemory clears the in-memory requests, codes and limiters (tests).
 func ResetOAuthMemory() {
 	oauthMu.Lock()
 	defer oauthMu.Unlock()
 	pendingByID = map[string]*pendingRequest{}
 	codesByValue = map[string]*issuedCode{}
+	tokenLimiter = NewRateLimiter(60, time.Minute)
+	registerLimiter = NewRateLimiter(20, time.Minute)
+	authorizeLimiter = NewRateLimiter(30, time.Minute)
 }
 
 // NormalizeBase removes trailing slashes of a base URL.
@@ -249,7 +272,7 @@ func withParams(uri string, params map[string]string) string {
 	return u.String()
 }
 
-func errorPage(w http.ResponseWriter, title, message string) {
+func errorPageWithStatus(w http.ResponseWriter, status int, title, message string) {
 	esc := html.EscapeString
 	body := "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\">" +
 		"<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
@@ -259,8 +282,12 @@ func errorPage(w http.ResponseWriter, title, message string) {
 		"<p><a href=\"/\">" + esc(app.GetManifest().Title) + "</a></p></body></html>"
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	w.WriteHeader(http.StatusBadRequest)
+	w.WriteHeader(status)
 	_, _ = io.WriteString(w, body)
+}
+
+func errorPage(w http.ResponseWriter, title, message string) {
+	errorPageWithStatus(w, http.StatusBadRequest, title, message)
 }
 
 func parseOAuthScopes(raw string) []Scope {
@@ -329,23 +356,52 @@ func readOAuthBody(r *http.Request) map[string]string {
 	return out
 }
 
-func oauthClientAddress(r *http.Request) string {
-	if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
-		first := strings.TrimSpace(strings.Split(xff, ",")[0])
-		if first != "" {
-			return first
+// IsLoopbackRemoteAddr reports whether remoteAddr (host:port or host) refers
+// to a loopback address (127.0.0.0/8 or ::1).
+func IsLoopbackRemoteAddr(remoteAddr string) bool {
+	host := strings.TrimSpace(remoteAddr)
+	if host == "" {
+		return false
+	}
+	if h, _, err := net.SplitHostPort(host); err == nil {
+		host = h
+	}
+	host = strings.Trim(host, "[]")
+	if strings.EqualFold(host, "localhost") {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
+}
+
+func oauthClientAddress(r *http.Request, ctx OAuthContext) string {
+	if ctx.ClientAddress != nil {
+		return ctx.ClientAddress(r)
+	}
+	if ctx.TrustProxy && IsLoopbackRemoteAddr(r.RemoteAddr) {
+		if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
+			first := strings.TrimSpace(strings.Split(xff, ",")[0])
+			if first != "" {
+				return first
+			}
+		}
+		if xr := strings.TrimSpace(r.Header.Get("X-Real-IP")); xr != "" {
+			return xr
 		}
 	}
-	if xr := r.Header.Get("X-Real-IP"); xr != "" {
-		return xr
+	if host, _, err := net.SplitHostPort(strings.TrimSpace(r.RemoteAddr)); err == nil && host != "" {
+		return host
+	}
+	if addr := strings.TrimSpace(r.RemoteAddr); addr != "" {
+		return addr
 	}
 	return "local"
 }
 
 // ------------------------------------------------------------------ register
 
-func handleRegister(w http.ResponseWriter, r *http.Request) {
-	if wait := registerLimiter.Hit(oauthClientAddress(r)); wait > 0 {
+func handleRegister(w http.ResponseWriter, r *http.Request, ctx OAuthContext) {
+	if wait := registerLimiter.Hit(oauthClientAddress(r, ctx)); wait > 0 {
 		writeOAuthError(w, &OAuthError{Code: "slow_down", Description: "Too many registrations. Try again in a minute.", Status: 429}, true)
 		return
 	}
@@ -441,6 +497,11 @@ func dedupeStrings(in []string) []string {
 // ----------------------------------------------------------------- authorize
 
 func handleAuthorizeStart(w http.ResponseWriter, r *http.Request, ctx OAuthContext) {
+	if wait := authorizeLimiter.Hit(oauthClientAddress(r, ctx)); wait > 0 {
+		w.Header().Set("Retry-After", fmt.Sprintf("%d", wait))
+		errorPageWithStatus(w, http.StatusTooManyRequests, "Too many requests", "Too many authorization requests. Try again in a minute.")
+		return
+	}
 	oauthMu.Lock()
 	pruneOAuthLocked()
 	oauthMu.Unlock()
@@ -483,7 +544,7 @@ func handleAuthorizeStart(w http.ResponseWriter, r *http.Request, ctx OAuthConte
 		fail("invalid_request", "PKCE with code_challenge_method=S256 is required.")
 		return
 	}
-	expected := MCPResource(ctx.PublicURL)
+	expected := MCPResource(ctx.publicURL())
 	if res := q.Get("resource"); res != "" && NormalizeBase(res) != expected {
 		fail("invalid_target", fmt.Sprintf("The resource must be %s.", expected))
 		return
@@ -494,6 +555,12 @@ func handleAuthorizeStart(w http.ResponseWriter, r *http.Request, ctx OAuthConte
 		return
 	}
 	oauthMu.Lock()
+	pruneOAuthLocked()
+	if len(pendingByID) >= MaxPendingOAuthRequests {
+		oauthMu.Unlock()
+		errorPageWithStatus(w, http.StatusTooManyRequests, "Too many requests", "Too many pending authorization requests. Try again in a minute.")
+		return
+	}
 	pendingByID[id] = &pendingRequest{id: id, client: client, redirectURI: presented, state: stateVal, hasState: hasState,
 		codeChallenge: challenge, scopes: parseOAuthScopes(q.Get("scope")), resource: expected, expiresAt: time.Now().Add(RequestTTL)}
 	oauthMu.Unlock()
@@ -567,12 +634,17 @@ func sameOriginRequest(r *http.Request, publicURL string) bool {
 }
 
 func handleAuthorizeDecision(w http.ResponseWriter, r *http.Request, ctx OAuthContext) {
+	if wait := authorizeLimiter.Hit(oauthClientAddress(r, ctx)); wait > 0 {
+		w.Header().Set("Retry-After", fmt.Sprintf("%d", wait))
+		writeOAuthJSON(w, map[string]any{"error": map[string]any{"code": "rate_limited", "message": fmt.Sprintf("Too many attempts. Try again in %d seconds.", wait)}}, http.StatusTooManyRequests, false)
+		return
+	}
 	user, logged := oauthSessionUser(ctx, r)
 	if !logged || user == "" {
 		writeOAuthJSON(w, map[string]any{"error": map[string]any{"code": "unauthenticated", "message": "Log in first."}}, 401, false)
 		return
 	}
-	if !sameOriginRequest(r, ctx.PublicURL) {
+	if !sameOriginRequest(r, ctx.publicURL()) {
 		writeOAuthJSON(w, map[string]any{"error": map[string]any{"code": "forbidden", "message": "Cross-origin consent is not allowed."}}, 403, false)
 		return
 	}
@@ -638,11 +710,17 @@ func handleAuthorizeDecision(w http.ResponseWriter, r *http.Request, ctx OAuthCo
 		return
 	}
 	oauthMu.Lock()
+	pruneOAuthLocked()
+	if len(codesByValue) >= MaxIssuedOAuthCodes {
+		oauthMu.Unlock()
+		writeOAuthJSON(w, map[string]any{"error": map[string]any{"code": "rate_limited", "message": "Too many pending authorization codes. Try again in a minute."}}, http.StatusTooManyRequests, false)
+		return
+	}
 	codesByValue[code] = &issuedCode{clientID: found.client.ClientID, redirectURI: found.redirectURI,
 		codeChallenge: found.codeChallenge, scopes: chosen, resource: found.resource, username: user,
 		client: found.client, expiresAt: time.Now().Add(CodeTTL)}
 	oauthMu.Unlock()
-	params := map[string]string{"code": code, "iss": NormalizeBase(ctx.PublicURL)}
+	params := map[string]string{"code": code, "iss": NormalizeBase(ctx.publicURL())}
 	if found.hasState {
 		params["state"] = found.state
 	}
@@ -731,8 +809,8 @@ func exchangeCode(w http.ResponseWriter, body map[string]string, ctx OAuthContex
 		writeOAuthError(w, &OAuthError{Code: "invalid_grant", Description: "The PKCE code_verifier does not match.", Status: 400}, true)
 		return
 	}
-	if body["resource"] != "" && NormalizeBase(body["resource"]) != MCPResource(ctx.PublicURL) {
-		writeOAuthError(w, &OAuthError{Code: "invalid_target", Description: fmt.Sprintf("The resource must be %s.", MCPResource(ctx.PublicURL)), Status: 400}, true)
+	if body["resource"] != "" && NormalizeBase(body["resource"]) != MCPResource(ctx.publicURL()) {
+		writeOAuthError(w, &OAuthError{Code: "invalid_target", Description: fmt.Sprintf("The resource must be %s.", MCPResource(ctx.publicURL())), Status: 400}, true)
 		return
 	}
 	idBytes := make([]byte, 6)
@@ -863,7 +941,7 @@ func refreshGrant(w http.ResponseWriter, body map[string]string) {
 }
 
 func handleToken(w http.ResponseWriter, r *http.Request, ctx OAuthContext) {
-	if wait := tokenLimiter.Hit(oauthClientAddress(r)); wait > 0 {
+	if wait := tokenLimiter.Hit(oauthClientAddress(r, ctx)); wait > 0 {
 		writeOAuthError(w, &OAuthError{Code: "slow_down", Description: "Too many token requests. Try again in a minute.", Status: 429}, true)
 		return
 	}
@@ -929,15 +1007,15 @@ func OAuthRoutes(ctx OAuthContext) func(w http.ResponseWriter, r *http.Request) 
 		if method == http.MethodGet && (path == "/.well-known/oauth-authorization-server" ||
 			strings.HasPrefix(path, "/.well-known/oauth-authorization-server/") ||
 			path == "/.well-known/openid-configuration" || strings.HasPrefix(path, "/.well-known/openid-configuration/")) {
-			writeOAuthJSON(w, AuthorizationServerMetadata(ctx.PublicURL), 200, true)
+			writeOAuthJSON(w, AuthorizationServerMetadata(ctx.publicURL()), 200, true)
 			return true
 		}
 		if method == http.MethodGet && (path == "/.well-known/oauth-protected-resource" || strings.HasPrefix(path, "/.well-known/oauth-protected-resource/")) {
-			writeOAuthJSON(w, ProtectedResourceMetadata(ctx.PublicURL), 200, true)
+			writeOAuthJSON(w, ProtectedResourceMetadata(ctx.publicURL()), 200, true)
 			return true
 		}
 		if path == "/oauth/register" && method == http.MethodPost {
-			handleRegister(w, r)
+			handleRegister(w, r, ctx)
 			return true
 		}
 		if path == "/oauth/authorize" && method == http.MethodGet {

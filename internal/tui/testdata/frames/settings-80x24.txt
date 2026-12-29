@@ -1,4 +1,4 @@
-   ▌ Termfy  v0.1.0  Test OS                                                    
+   ▌ Termfy  v0.1.1  Test OS                                                    
                                                                                 
    ╭─ Menu ─────────────────────────────────────────────────────────────────╮   
    │ 1 ⌂ Overview   2 ⚙ Settings   3 ◈ Credentials   4 ≡ Docs   5 ℹ About   │   
@@ -6,19 +6,19 @@
                                                                                 
    ╭─ Settings ────────────────────────────────╮    ╭─ Setting details ─────╮   
    │                                           │    │                       │   
-   │    KEY                VALUE     DEFAULT   │    │  output.colors        │   
-   │  › output.colors      true      true      │    │                       │   
-   │    output.format      text      text      │    │  Use ANSI colors in   │   
-   │    telemetry.enabled  false     false     │    │  text output.         │   
-   │    tui.icons          auto      auto      │    │  NO_COLOR=1 always    │   
-   │    tui.initialTab     overview  overview  │    │  disables them.       │   
-   │    tui.motion         true      true      │    │  Type: boolean        │   
-   │    tui.mouse          true      true      │    │                       │   
-   │    tui.theme          terminal  terminal  │    │                       │   
-   │                                           │    │                       │   
+   │    KEY                     VALUE   DEFA…  │    │  output.colors        │   
+   │  › output.colors           true    true   │    │                       │   
+   │    output.format           text    text   │    │  Use ANSI colors in   │   
+   │    server.allowed_origins                 │    │  text output.         │   
+   │    server.host             127.0…  127.…  │    │  NO_COLOR=1 always    │   
+   │    server.port             48190   48190  │    │  disables them.       │   
+   │    server.public_url                      │    │  Type: boolean        │   
+   │    server.trust_proxy      false   false  │    │                       │   
+   │    telemetry.enabled       false   false  │    │                       │   
+   │    tui.icons               auto    auto   │    │                       │   
+   │    tui.initialTab          overv…  over…  │    │                       │   
+   │    tui.motion              true    true   │    │                       │   
    │                                           │    │                       │   
    ╰───────────────────────────────────────────╯    ╰───────────────────────╯   
                                                                                 
-                                                                                
-                                                                                
-   8 settings · output.colors  Enter/e edit  ? help  q quit      ^K commands    
+   13 settings · output.colors  Enter/e edit  ? help  q quit     ^K commands    

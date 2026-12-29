@@ -25,6 +25,14 @@ func stubProviders() mcpserver.Providers {
 			}
 			return "# " + topic, nil
 		},
+		ServerStatus: func(context.Context) (any, error) {
+			return map[string]any{
+				"host": "127.0.0.1", "port": 44870,
+				"publicUrl": "http://127.0.0.1:44870", "mcpUrl": "http://127.0.0.1:44870/mcp",
+				"running": false, "runningVersion": nil,
+				"auth": map[string]any{"needsSetup": true, "users": 0, "apiTokens": 0, "oauthClients": 0, "connectedClients": 0},
+			}, nil
+		},
 	}
 }
 
@@ -133,7 +141,7 @@ func TestToolInputSchemasDescribeFields(t *testing.T) {
 		t.Fatalf("config_get.key has no description: %v", key)
 	}
 	// Tools with structured output declare an output schema; skill does not.
-	for _, name := range []string{"about", "exit_codes", "config_list", "config_get", "credentials_status", "doctor"} {
+	for _, name := range []string{"about", "exit_codes", "config_list", "config_get", "credentials_status", "doctor", "server_status"} {
 		if byName[name].OutputSchema == nil {
 			t.Fatalf("tool %q must declare an outputSchema", name)
 		}

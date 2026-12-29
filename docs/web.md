@@ -1,8 +1,13 @@
-# Modo web: administração do acesso
+# Modo web
 
-Esta etapa entrega a camada de autenticação e os commands de administração. O servidor HTTP, o app no navegador e os commands `serve`, `server status` e `server connect` chegam em etapa posterior. Nada aqui abre porta.
+`{{bin}} serve` sobe o quarto modo do binário: um servidor HTTP que entrega, no mesmo processo e na mesma porta:
 
-Usuários, tokens de API, clientes OAuth e concessões ficam no mesmo cofre cifrado das credenciais (`~/.{{bin}}/credentials.json`). Cada coleção ocupa uma entrada reservada com o prefixo `@auth/`. O command `credentials list` não mostra essas entradas.
+- a API HTTP em `/api/v1`, com descrição OpenAPI 3.1 em `/api/v1/openapi.json`;
+- o servidor MCP por Streamable HTTP sem sessão em `/mcp`;
+- o servidor OAuth 2.1 para conectar o ChatGPT, o claude.ai e outros clientes MCP com login e consentimento;
+- a entrada de assets da interface web via `fs.FS` (enquanto o app React embutido chega no próximo lote, rotas de página respondem um HTML simples).
+
+Nada disso exige banco de dados. Usuários, tokens de API, clientes OAuth e concessões ficam no mesmo cofre cifrado das credenciais (`~/.{{bin}}/credentials.json`), em entradas reservadas com o prefixo `@auth/` que `credentials list` não mostra.
 
 | Entrada | Conteúdo |
 | --- | --- |
@@ -12,9 +17,34 @@ Usuários, tokens de API, clientes OAuth e concessões ficam no mesmo cofre cifr
 | `@auth/oauth-grants` | concessões com hashes de access e refresh tokens |
 | `@auth/keys` | chave de assinatura das sessões |
 
-O formato é o mesmo do kit em Bun. Um usuário criado em um kit entra no outro. Um token criado em um kit vale no outro.
+O formato é o mesmo do kit em Bun. Um usuário ou token criado em um kit funciona no outro.
 
-## Usuários
+## Subir o servidor
+
+```bash
+{{bin}} serve
+{{bin}} serve --port 4321 --open
+{{bin}} serve --host 0.0.0.0 --public-url https://tools.exemplo.com
+```
+
+A porta padrão sai de um hash do nome do binário na faixa de 40000 a 49999, para que dois binários derivados não disputem a mesma porta. As options valem para a execução; os valores fixos ficam nas keys `server.*` de `settings.toml`.
+
+| Option | Efeito |
+| --- | --- |
+| `--host <address>` | Endereço de escuta. `0.0.0.0` aceita outras máquinas. |
+| `--port <number>` | Porta TCP. `0` escolhe uma porta livre. |
+| `--public-url <url>` | URL pública usada no OAuth e nos links. Tem prioridade sobre `settings.toml`. |
+| `--open` | Abre o endereço no navegador padrão. |
+
+O servidor escreve o endereço, o log de acesso (método, caminho, status e tempo, sem query string, cookie ou token) e os avisos em stderr. `SIGINT` e `SIGTERM` encerram o servidor de forma limpa. Porta ocupada ou endereço inválido saem com exit code 10 (`SERVER`).
+
+Sem `--public-url`, alterar `server.public_url` em `settings.toml` ou via `PUT /api/v1/config` atualiza o endereço público sem reiniciar o servidor.
+
+## Primeiro acesso e usuários
+
+Enquanto não existe usuário, `serve` imprime em stderr um código de setup de dez caracteres, válido uma vez e só naquele processo. Ele pode ser usado em `POST /api/v1/setup` para criar o primeiro usuário.
+
+Pelo terminal:
 
 ```bash
 {{bin}} server user set admin
@@ -24,11 +54,53 @@ printf '%s' "$SENHA" | {{bin}} server user set admin --stdin
 {{bin}} server user remove alice
 ```
 
-A senha nunca passa por argumento. Ela é digitada sem eco, lida da primeira linha do stdin ou gerada com 24 caracteres sem ambiguidade. A senha gerada aparece uma vez. A senha precisa de dez caracteres ou mais e fica gravada com argon2id. A sessão do navegador dura 12 horas em cookie assinado. Trocar a senha encerra as sessões abertas daquele usuário. Remover o usuário encerra também as conexões OAuth que ele autorizou.
+A senha nunca passa por argumento. Ela é digitada sem eco, lida da primeira linha do stdin ou gerada com 24 caracteres sem ambiguidade. A senha precisa de dez caracteres ou mais e fica gravada com argon2id. A sessão do navegador dura 12 horas em cookie `HttpOnly` assinado. Trocar a senha encerra as sessões abertas daquele usuário. Remover o usuário encerra também as conexões OAuth que ele autorizou.
 
-Enquanto não existe usuário, a camada guarda um código de setup de dez caracteres. O código vale uma vez e só naquele processo. Quem cria o primeiro usuário prova acesso ao terminal da máquina.
+## Conectar o ChatGPT e o claude.ai
 
-## Tokens de API
+Esses clientes exigem HTTPS. Prefira expor na porta 443.
+
+1. Exponha o servidor local com HTTPS na porta 443 (por exemplo, `tailscale funnel --bg --https=443 http://127.0.0.1:<porta>`).
+2. Configure o endereço público e o cabeçalho de proxy:
+
+```bash
+{{bin}} config set server.public_url https://<sua-maquina>.ts.net
+{{bin}} config set server.trust_proxy true
+```
+
+3. Suba o servidor com `{{bin}} serve` e rode o diagnóstico de conexão:
+
+```bash
+{{bin}} server connect
+```
+
+4. Com tudo verde, cadastre `https://<sua-maquina>.ts.net/mcp` no conector MCP do cliente.
+
+### Diagnóstico de 401 no log do servidor
+
+Quando `/mcp` ou `/api/v1` recusa um token ou recebe uma chamada sem credencial, a linha de acesso do 401 em stderr inclui `auth=<motivo>`, sem nunca registrar token, prefixo, cookie ou query string.
+
+| Motivo no log | Causa | Como resolver |
+| --- | --- | --- |
+| `missing` | Requisição sem header `Authorization` ou sem cookie de sessão em `/api/v1`. | Envie `Authorization: Bearer <token>`, faça login ou conclua o fluxo OAuth. |
+| `malformed` | Header `Authorization` fora do formato `Bearer <token>`. | Corrija o header para `Authorization: Bearer <token>`. |
+| `unknown` | Token inexistente, revogado ou rotacionado. | Crie ou rotacione o token e atualize o cliente. |
+| `expired` | Token de API ou access token OAuth venceu. | Rotacione o token de API ou reconecte o cliente OAuth. |
+| `wrong_resource` | Access token OAuth emitido para outra URL de `/mcp`. | Confirme `server.public_url`, rode `{{bin}} server connect` e reconecte o cliente. |
+
+### Como o OAuth funciona
+
+| Peça | Padrão |
+| --- | --- |
+| Descoberta | `/.well-known/oauth-protected-resource/mcp` (RFC 9728) e `/.well-known/oauth-authorization-server` (RFC 8414, com alias OpenID) |
+| Registro do cliente | registro dinâmico em `/oauth/register` (RFC 7591) ou documento de metadados do cliente (`client_id` em HTTPS) |
+| Autorização | `/oauth/authorize` com PKCE S256 obrigatório e `resource` igual à URL de `/mcp` (RFC 8707) |
+| Tokens | `/oauth/token`: access token de 1 hora e refresh token rotativo de 30 dias |
+| Revogação | `/oauth/revoke` |
+
+Todo cliente é público. O código de autorização vale 60 segundos e uma vez. Um refresh token já usado que volte revoga a conexão inteira. O OAuth concede `read` e `write`, nunca `admin`.
+
+## Escopos e tokens de API
 
 ```bash
 {{bin}} server token create n8n
@@ -38,41 +110,64 @@ Enquanto não existe usuário, a camada guarda um código de setup de dez caract
 {{bin}} server token revoke tok_0123456789
 ```
 
-O valor tem o prefixo do binário seguido de 32 caracteres. Ele aparece uma vez, na criação ou na rotação. O cofre guarda só o SHA-256. A rotação troca o id e invalida o valor antigo na mesma gravação. Sem `--expires`, a rotação mantém a regra de validade original. Com `--expires <days>`, ela grava a nova validade.
-
 | Escopo | Permite |
 | --- | --- |
-| `read` | consultas e tools que só leem |
-| `write` | tools que criam, alteram ou apagam |
-| `admin` | settings, credenciais, tokens e clientes OAuth |
+| `read` | listar tools e chamar as que só leem (`readOnlyHint`), ler visão geral, settings e documentação |
+| `write` | chamar tools que criam, alteram ou apagam |
+| `admin` | gerenciar settings, credenciais, tokens e clientes OAuth pela API |
 
-## Clientes OAuth
+O valor (`{{bin}}_` seguido de 32 caracteres) aparece uma vez, na criação ou na rotação. O cofre guarda só o SHA-256. Envie como `Authorization: Bearer <token>`.
 
-```bash
-{{bin}} server oauth list
-{{bin}} server oauth revoke client_abc123
-```
+## MCP por HTTP
 
-O servidor OAuth 2.1 fica na camada de autenticação como funções testáveis, sem abrir porta. Ele publica os documentos de descoberta, registra clientes, autoriza com PKCE S256, troca e renova códigos com rotação, revoga tokens e lê o documento de metadados do cliente por URL com proteção contra rede interna.
+`/mcp` responde ao transporte Streamable HTTP sem sessão: cada `POST` monta um servidor com as mesmas tools, resources e prompts do modo stdio e responde em JSON. `GET` e `DELETE` respondem 405. Sem token, a resposta é 401 com `WWW-Authenticate` apontando para os metadados do recurso.
 
-| Peça | Padrão |
-| --- | --- |
-| Descoberta | RFC 9728 e RFC 8414, com o alias OpenID |
-| Registro do cliente | RFC 7591 ou documento de metadados do cliente |
-| Autorização | PKCE S256 obrigatório e `resource` igual à URL de `/mcp` |
-| Tokens | access token de 1 hora e refresh token rotativo de 30 dias |
-| Revogação | revoga refresh e access tokens da concessão |
+## API HTTP
 
-Todo cliente é público. A segurança vem do PKCE, da URI de retorno conferida por igualdade e do consentimento. O código de autorização vale 60 segundos e uma vez. Um refresh token já usado que volte revoga a conexão inteira. O OAuth concede `read` e `write`. Ele nunca concede `admin`.
+| Rota | Escopo | Função |
+| --- | --- | --- |
+| `GET /healthz` | público | saúde do servidor, nome e versão |
+| `GET /api/v1/session` | público | sessão atual e se falta o primeiro usuário |
+| `POST /api/v1/session` | público | login (grava o cookie) |
+| `DELETE /api/v1/session` | sessão | logout |
+| `POST /api/v1/setup` | público, sem usuários | cria o primeiro usuário com o código de setup |
+| `GET /api/v1/about` | público | identidade do binário |
+| `GET /api/v1/openapi.json` | público | descrição OpenAPI 3.1 |
+| `GET /api/v1/overview` | `read` | URLs, autenticação, doctor e contagens |
+| `GET /api/v1/doctor` | `read` | diagnóstico do servidor |
+| `GET /api/v1/docs` | `read` | documentação embutida em Markdown |
+| `GET /api/v1/tools` | `read` | tools com o JSON Schema de entrada |
+| `POST /api/v1/tools/<name>` | `read` ou `write` | chama a tool; o corpo é o objeto de argumentos |
+| `GET /api/v1/config` | `read` | keys de settings com valores em vigor |
+| `PUT /api/v1/config` | `admin` | grava uma key (`{ key, value }`) |
+| `GET`, `PUT /api/v1/credentials` | `admin` | nomes com valores mascarados; grava uma credencial |
+| `DELETE /api/v1/credentials/<name>` | `admin` | remove uma credencial |
+| `GET`, `POST /api/v1/tokens` | `admin` | lista e cria tokens |
+| `DELETE /api/v1/tokens/<id>` | `admin` | revoga um token |
+| `GET /api/v1/oauth/clients` | `admin` | clientes OAuth |
+| `DELETE /api/v1/oauth/clients/<id>` | `admin` | desconecta um cliente |
 
-## Redefinir a autenticação
-
-```bash
-{{bin}} server reset-auth --yes
-```
-
-O command apaga usuários, tokens e conexões OAuth. As credenciais comuns ficam. Sem `--yes`, ele pede confirmação no terminal.
+Erros respondem `{ "error": { "code", "message", "issues"? } }`. Tokens OAuth valem só em `/mcp`; a API aceita a sessão do navegador ou um token de API.
 
 ## Segurança
 
-Só o hash fica gravado. Senha, token e refresh token nunca aparecem em listagem, log ou erro. A comparação de segredos usa tempo constante. O limite de tentativas protege login, setup, registro OAuth e endpoint de token. O documento de metadados do cliente recusa host interno, não segue redirect, expira em 5 segundos e aceita no máximo 5 KiB.
+- Cabeçalhos em toda resposta: CSP restrito à origem do servidor, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` e `Cross-Origin-Opener-Policy: same-origin`.
+- Escritas com cookie exigem `Origin` igual à URL pública ou ao endereço usado pelo navegador (proteção contra CSRF).
+- CORS só para a URL pública e para `server.allowed_origins`; os endpoints de descoberta e de token do OAuth respondem a qualquer origem.
+- Limites de corpo (1 MiB) e de tempo nas requisições do servidor.
+- Teto de pedidos OAuth pendentes em memória e limite de tentativas em login, setup, `/oauth/authorize`, `/oauth/register` e `/oauth/token`.
+- O limite por endereço só confia em `X-Forwarded-For` quando `server.trust_proxy` está ativo e a conexão vem de loopback.
+- Comparação de segredos em tempo constante; nenhum segredo aparece em log, erro ou listagem.
+
+## Administração
+
+```bash
+{{bin}} server status
+{{bin}} server connect
+{{bin}} server user list
+{{bin}} server token rotate tok_0123456789
+{{bin}} server oauth list
+{{bin}} server reset-auth --yes
+```
+
+A tool MCP `server_status` devolve o endereço configurado, se o servidor responde e as contagens de autenticação sem segredos.

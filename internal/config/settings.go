@@ -12,6 +12,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"net/url"
 	"os"
 	"path/filepath"
 	"sort"
@@ -49,6 +50,22 @@ type Settings map[string]any
 type FlatEntry struct {
 	Key   string
 	Value any
+}
+
+// DefaultServerPort returns a stable default port for the web server in the
+// range 40000-49999 derived from the binary name via 32-bit FNV-1a, matching
+// the Bun starter kit so two Termfy binaries do not collide.
+func DefaultServerPort(bin ...string) int {
+	name := app.GetManifest().Bin
+	if len(bin) > 0 && bin[0] != "" {
+		name = bin[0]
+	}
+	var hash uint32 = 2166136261
+	for _, r := range name {
+		hash ^= uint32(r)
+		hash *= 16777619
+	}
+	return 40000 + int(hash%10000)
 }
 
 var settingsSchema = []SettingDefinition{
@@ -99,6 +116,36 @@ var settingsSchema = []SettingDefinition{
 		Description: "Mouse support in the TUI: click tabs, key bar items, help rows and list rows; wheel scrolls. Turn off to let the terminal select text.",
 	},
 	{
+		Key:         "server.host",
+		Type:        SettingString,
+		Default:     "127.0.0.1",
+		Description: "Address the web server listens on. Use 0.0.0.0 to reach it from the network or the tailnet.",
+	},
+	{
+		Key:         "server.port",
+		Type:        SettingNumber,
+		Default:     0,
+		Description: "Port of the web server. The default is derived from the binary name (40000-49999).",
+	},
+	{
+		Key:         "server.public_url",
+		Type:        SettingString,
+		Default:     "",
+		Description: "Public base URL (https) used in OAuth metadata and connection instructions. Empty means http://<host>:<port>.",
+	},
+	{
+		Key:         "server.allowed_origins",
+		Type:        SettingString,
+		Default:     "",
+		Description: "Comma-separated extra origins allowed by CORS on /mcp and /.well-known. The public URL is always allowed.",
+	},
+	{
+		Key:         "server.trust_proxy",
+		Type:        SettingBoolean,
+		Default:     false,
+		Description: "Trust X-Forwarded-For and X-Forwarded-Proto from a reverse proxy or tunnel in front of the server.",
+	},
+	{
 		Key:         "telemetry.enabled",
 		Type:        SettingBoolean,
 		Default:     false,
@@ -111,6 +158,9 @@ func SettingsSchema() []SettingDefinition {
 	out := make([]SettingDefinition, len(settingsSchema))
 	for i, def := range settingsSchema {
 		cp := def
+		if cp.Key == "server.port" {
+			cp.Default = int64(DefaultServerPort())
+		}
 		if len(def.Values) > 0 {
 			cp.Values = append([]string(nil), def.Values...)
 		}
@@ -122,7 +172,7 @@ func SettingsSchema() []SettingDefinition {
 // DefaultSettings returns a nested Settings map populated with all defaults.
 func DefaultSettings() Settings {
 	result := Settings{}
-	for _, def := range settingsSchema {
+	for _, def := range SettingsSchema() {
 		SetPath(result, def.Key, def.Default)
 	}
 	return result
@@ -317,12 +367,62 @@ func RemovePath(object Settings, key string) bool {
 
 // DefinitionOf looks up a key in the settings schema.
 func DefinitionOf(key string) (SettingDefinition, bool) {
-	for _, def := range settingsSchema {
+	for _, def := range SettingsSchema() {
 		if def.Key == key {
 			return def, true
 		}
 	}
 	return SettingDefinition{}, false
+}
+
+// NormalizePublicURL validates and normalizes server.public_url.
+//
+// It accepts an empty string (meaning the local listen address) or an http://
+// or https:// URL with a host, no credentials, no query string and no
+// fragment. Trailing slashes are removed.
+func NormalizePublicURL(raw string) (string, error) {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" {
+		return "", nil
+	}
+	parsed, err := url.Parse(trimmed)
+	if err != nil || parsed.Scheme == "" {
+		return "", app.ErrConfig(fmt.Sprintf("Invalid public URL %q. Use http:// or https:// with a host.", trimmed), map[string]any{"key": "server.public_url", "value": raw})
+	}
+	scheme := strings.ToLower(parsed.Scheme)
+	if scheme != "http" && scheme != "https" {
+		return "", app.ErrConfig(fmt.Sprintf("Public URL must use http:// or https://; got \"%s:\".", scheme), map[string]any{"key": "server.public_url", "value": raw})
+	}
+	if parsed.Hostname() == "" {
+		return "", app.ErrConfig("Public URL must include a host.", map[string]any{"key": "server.public_url", "value": raw})
+	}
+	authority := ""
+	if idx := strings.Index(trimmed, "://"); idx >= 0 {
+		rest := trimmed[idx+3:]
+		if cut := strings.IndexAny(rest, "/?#"); cut >= 0 {
+			authority = rest[:cut]
+		} else {
+			authority = rest
+		}
+	}
+	if parsed.User != nil || strings.Contains(authority, "@") {
+		return "", app.ErrConfig("Public URL must not include a username or password.", map[string]any{"key": "server.public_url", "value": raw})
+	}
+	if parsed.RawQuery != "" || strings.Contains(trimmed, "?") {
+		return "", app.ErrConfig("Public URL must not include a query string.", map[string]any{"key": "server.public_url", "value": raw})
+	}
+	if parsed.Fragment != "" || strings.Contains(trimmed, "#") {
+		return "", app.ErrConfig("Public URL must not include a fragment (#).", map[string]any{"key": "server.public_url", "value": raw})
+	}
+	host := strings.ToLower(parsed.Host)
+	// Strip default port to match JavaScript URL.origin normalization.
+	if scheme == "http" && strings.HasSuffix(host, ":80") {
+		host = strings.TrimSuffix(host, ":80")
+	} else if scheme == "https" && strings.HasSuffix(host, ":443") {
+		host = strings.TrimSuffix(host, ":443")
+	}
+	path := parsed.EscapedPath()
+	return strings.TrimRight(scheme+"://"+host+path, "/"), nil
 }
 
 // ConvertValue converts a CLI string value to the type declared by the schema.
@@ -331,6 +431,9 @@ func ConvertValue(key, text string) (any, error) {
 	def, ok := DefinitionOf(key)
 	if !ok {
 		return text, nil
+	}
+	if key == "server.public_url" {
+		return NormalizePublicURL(text)
 	}
 	switch def.Type {
 	case SettingBoolean:

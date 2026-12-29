@@ -1,4 +1,4 @@
-   ▌ Termfy  v0.1.0  Test OS                                                                                            
+   ▌ Termfy  v0.1.1  Test OS                                                                                            
                                                                                                                         
    ╭─ Menu ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮   
    │ 1 ⌂ Overview   2 ⚙ Settings   3 ◈ Credentials   4 ≡ Docs   5 ℹ About                                           │   
@@ -6,15 +6,20 @@
                                                                                                                         
    ╭─ Settings ────────────────────────────────────────────────────╮    ╭─ Setting details ─────────────────────────╮   
    │                                                               │    │                                           │   
-   │    KEY                VALUE               DEFAULT             │    │  output.colors                            │   
-   │  › output.colors      true                true                │    │                                           │   
-   │    output.format      text                text                │    │  Use ANSI colors in text output.          │   
-   │    telemetry.enabled  false               false               │    │  NO_COLOR=1 always disables them.         │   
-   │    tui.icons          auto                auto                │    │  Type: boolean                            │   
-   │    tui.initialTab     overview            overview            │    │                                           │   
-   │    tui.motion         true                true                │    │                                           │   
-   │    tui.mouse          true                true                │    │                                           │   
-   │    tui.theme          terminal            terminal            │    │                                           │   
+   │    KEY                     VALUE             DEFAULT          │    │  output.colors                            │   
+   │  › output.colors           true              true             │    │                                           │   
+   │    output.format           text              text             │    │  Use ANSI colors in text output.          │   
+   │    server.allowed_origins                                     │    │  NO_COLOR=1 always disables them.         │   
+   │    server.host             127.0.0.1         127.0.0.1        │    │  Type: boolean                            │   
+   │    server.port             48190             48190            │    │                                           │   
+   │    server.public_url                                          │    │                                           │   
+   │    server.trust_proxy      false             false            │    │                                           │   
+   │    telemetry.enabled       false             false            │    │                                           │   
+   │    tui.icons               auto              auto             │    │                                           │   
+   │    tui.initialTab          overview          overview         │    │                                           │   
+   │    tui.motion              true              true             │    │                                           │   
+   │    tui.mouse               true              true             │    │                                           │   
+   │    tui.theme               terminal          terminal         │    │                                           │   
    │                                                               │    │                                           │   
    │                                                               │    │                                           │   
    ╰───────────────────────────────────────────────────────────────╯    ╰───────────────────────────────────────────╯   
@@ -24,9 +29,4 @@
                                                                                                                         
                                                                                                                         
                                                                                                                         
-                                                                                                                        
-                                                                                                                        
-                                                                                                                        
-                                                                                                                        
-                                                                                                                        
-   8 settings · output.colors  Enter/e edit  x reset to default  r reload  ? help  q quit                ^K commands    
+   13 settings · output.colors  Enter/e edit  x reset to default  r reload  ? help  q quit               ^K commands    

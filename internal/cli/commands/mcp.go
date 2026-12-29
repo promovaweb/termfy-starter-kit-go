@@ -6,12 +6,14 @@
 package commands
 
 import (
+	"context"
 	"fmt"
 	"strings"
 
 	"github.com/promovaweb/termfy-starter-kit-go/internal/app"
 	"github.com/promovaweb/termfy-starter-kit-go/internal/cli"
 	"github.com/promovaweb/termfy-starter-kit-go/internal/mcpserver"
+	"github.com/promovaweb/termfy-starter-kit-go/internal/server"
 	"github.com/promovaweb/termfy-starter-kit-go/internal/skill"
 )
 
@@ -70,6 +72,9 @@ func MCPCommand(getRoot func() *cli.Command) *cli.Command {
 				},
 				SkillText: func(topic string) (string, error) {
 					return skill.SkillText(getRoot(), topic)
+				},
+				ServerStatus: func(c context.Context) (any, error) {
+					return server.Status(c, 0)
 				},
 			}
 			if err := mcpserver.RunStdio(providers, ctx.StderrRaw); err != nil {

@@ -56,9 +56,12 @@ os dois: o envelope para a mensagem e o code para a classe da falha.
 | `config list\|get\|set\|unset\|path\|schema` | Preferências em `settings.toml`. |
 | `credentials set\|get\|list\|remove\|status\|clear\|rotate-key` | Cofre cifrado em `credentials.json`. |
 | `mcp [--list]` | Servidor MCP via stdio, ou listagem do que ele registra. |
+| `serve` | Sobe o modo web: API HTTP `/api/v1`, MCP em `/mcp` e OAuth 2.1. |
 | `skill [topic]` | Mesmo efeito de `--skill`. |
 | `doctor` | Confere runtime Go, TTY, pasta, settings, chave e cofre. |
 | `completion <shell>` | Gera script para `bash`, `zsh` ou `fish`. |
+| `server status` | Endereço configurado, se o servidor responde e contagens de autenticação. |
+| `server connect` | Confere HTTPS, porta 443, `/healthz`, OAuth e `/mcp` na URL pública. |
 | `server user set\|list\|remove` | Usuários do app web no cofre cifrado. |
 | `server token create\|list\|rotate\|revoke` | Tokens de API para `/api/v1` e `/mcp`. |
 | `server oauth list\|revoke` | Clientes OAuth conectados a `/mcp`. |
@@ -107,4 +110,4 @@ eval "$({{bin}} completion zsh)"
 arguments, options e exit codes. `skill reference` tem o mesmo resultado, sem
 os capítulos da documentação.
 
-Os commands completos são `server`, `server user`, `server user set`, `server user list`, `server user remove`, `server token`, `server token create`, `server token list`, `server token rotate`, `server token revoke`, `server oauth`, `server oauth list`, `server oauth revoke` e `server reset-auth`. A administração do acesso fica em [web.md](web.md).
+Os commands completos do modo web são `serve`, `server`, `server status`, `server connect`, `server user`, `server user set`, `server user list`, `server user remove`, `server token`, `server token create`, `server token list`, `server token rotate`, `server token revoke`, `server oauth`, `server oauth list`, `server oauth revoke` e `server reset-auth`. Os detalhes ficam em [web.md](web.md).

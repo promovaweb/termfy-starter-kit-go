@@ -1,10 +1,10 @@
- ▌ Termfy  v0.1.0  Test OS                                  
+ ▌ Termfy  v0.1.1  Test OS                                  
  ╭─ Menu ─────────────────────────────────────────────────╮ 
  │ 1 Overview  2 Settings  3 Credentials  4 Docs  5 About │ 
  ╰────────────────────────────────────────────────────────╯ 
  ╭─ About ────────────────────────────────────────────────╮ 
  │ Binary                                                 ┃ 
- │ Termfy  v0.1.0                                         ┃ 
+ │ Termfy  v0.1.1                                         ┃ 
  │ Executable  /usr/local/bin/termfy                      │ 
  │ Runtime     Go 1.27                                    │ 
  │ Platform    linux-amd64                                │ 
@@ -13,4 +13,4 @@
  │                                                        │ 
  │ c copy link                                            │ 
  ╰────────────────────────────────────────────────────────╯ 
- Termfy v0.1.0  ? help  q quit                 ^K commands  
+ Termfy v0.1.1  ? help  q quit                 ^K commands  

@@ -14,6 +14,7 @@
 package commands
 
 import (
+	"context"
 	"fmt"
 	"strconv"
 	"strings"
@@ -22,6 +23,7 @@ import (
 	"github.com/promovaweb/termfy-starter-kit-go/internal/app"
 	"github.com/promovaweb/termfy-starter-kit-go/internal/auth"
 	"github.com/promovaweb/termfy-starter-kit-go/internal/cli"
+	"github.com/promovaweb/termfy-starter-kit-go/internal/server"
 )
 
 func serverWhen(iso *string) string {
@@ -89,6 +91,101 @@ func scopeNames(scopes []auth.Scope) []string {
 func ServerCommand() *cli.Command {
 	m := app.GetManifest()
 	codes := []app.ExitCode{app.ExitCredentials, app.ExitAuth, app.ExitNotFound}
+
+	status := &cli.Command{
+		Name:        "status",
+		Description: "Show the configured address, whether the server answers and the authentication counts.",
+		ExitCodes:   []app.ExitCode{app.ExitServer},
+		Examples:    []string{m.Bin + " server status", m.Bin + " server status --json"},
+		Run: func(_ *cli.Context) (cli.Result, error) {
+			s, err := server.Status(context.Background(), 0)
+			if err != nil {
+				return cli.Result{}, err
+			}
+			return cli.Result{
+				Data: s,
+				TextFunc: func() string {
+					header := cli.Color.Dim("○ stopped")
+					if s.Running {
+						header = cli.Color.OK("● running")
+					}
+					ver := ""
+					if s.RunningVersion != nil && *s.RunningVersion != "" {
+						ver = cli.Color.Dim("  v" + *s.RunningVersion)
+					}
+					usersText := strconv.Itoa(s.Auth.Users)
+					if s.Auth.NeedsSetup {
+						usersText = cli.Color.Warn("none (setup pending)")
+					}
+					footer := ""
+					if !s.Running {
+						footer = cli.Color.Dim(fmt.Sprintf("Start it with %q.", m.Bin+" serve"))
+					}
+					return cli.Blocks(
+						fmt.Sprintf("%s  %s%s", header, s.PublicURL, ver),
+						cli.Table([][2]string{
+							{"listen", fmt.Sprintf("%s:%d", s.Host, s.Port)},
+							{"MCP", s.MCPURL},
+							{"users", usersText},
+							{"API tokens", strconv.Itoa(s.Auth.APITokens)},
+							{"OAuth clients", fmt.Sprintf("%d (%d connected)", s.Auth.OAuthClients, s.Auth.ConnectedClients)},
+						}),
+						footer,
+					)
+				},
+			}, nil
+		},
+	}
+
+	connect := &cli.Command{
+		Name:        "connect",
+		Description: "Check whether ChatGPT and claude.ai can reach the server over its public URL.",
+		ExitCodes:   []app.ExitCode{app.ExitServer},
+		Examples:    []string{m.Bin + " server connect", m.Bin + " server connect --json"},
+		Run: func(_ *cli.Context) (cli.Result, error) {
+			report, err := server.CheckServerConnect(context.Background(), server.ConnectOptions{})
+			if err != nil {
+				return cli.Result{}, err
+			}
+			marks := map[server.ConnectCheckStatus]string{
+				server.ConnectOK:      cli.Color.OK("✓"),
+				server.ConnectWarn:    cli.Color.Warn("!"),
+				server.ConnectFail:    cli.Color.Error("✗"),
+				server.ConnectSkipped: cli.Color.Dim("-"),
+			}
+			code := app.ExitSuccess
+			if !report.OK {
+				code = app.ExitServer
+			}
+			return cli.Result{
+				Data: report,
+				Code: code,
+				TextFunc: func() string {
+					lines := make([]string, len(report.Checks))
+					for i, c := range report.Checks {
+						if c.Fix != "" {
+							lines[i] = fmt.Sprintf("%s %s: %s\n  %s", marks[c.Status], c.Name, c.Detail, cli.Color.Dim(c.Fix))
+						} else {
+							lines[i] = fmt.Sprintf("%s %s: %s", marks[c.Status], c.Name, c.Detail)
+						}
+					}
+					stepLines := make([]string, len(report.Steps))
+					for i, s := range report.Steps {
+						stepLines[i] = fmt.Sprintf("%d. %s", i+1, s)
+					}
+					mcpLine := ""
+					if report.MCPURL != nil && *report.MCPURL != "" {
+						mcpLine = "MCP URL: " + *report.MCPURL
+					}
+					return cli.Blocks(
+						strings.Join(lines, "\n"),
+						mcpLine,
+						strings.Join(stepLines, "\n"),
+					)
+				},
+			}, nil
+		},
+	}
 
 	userSet := &cli.Command{
 		Name:        "set",
@@ -506,8 +603,10 @@ func ServerCommand() *cli.Command {
 	return &cli.Command{
 		Name:        "server",
 		Description: "Status, connectivity, users, API tokens and OAuth clients of the web mode.",
-		Subcommands: []*cli.Command{user, token, oauth, resetAuth},
+		Subcommands: []*cli.Command{status, connect, user, token, oauth, resetAuth},
 		Examples: []string{
+			m.Bin + " server status",
+			m.Bin + " server connect",
 			m.Bin + " server user set admin --generate",
 			m.Bin + " server token create n8n --scope read",
 			m.Bin + " server oauth list",

@@ -36,6 +36,8 @@ type Providers struct {
 	Doctor func() (data any, ok bool)
 	// SkillText returns the embedded documentation, whole or by topic.
 	SkillText func(topic string) (string, error)
+	// ServerStatus returns the structured payload of the `server_status` tool.
+	ServerStatus func(ctx context.Context) (any, error)
 }
 
 // ToolCatalogEntry describes one registered tool in the `mcp --list` catalog.
@@ -86,10 +88,11 @@ type toolDef struct {
 
 // buildToolDefs assembles the tool declarations of every group, in catalog order.
 func buildToolDefs(p Providers) []toolDef {
-	defs := make([]toolDef, 0, 8)
+	defs := make([]toolDef, 0, 9)
 	defs = append(defs, baseToolDefs(p)...)
 	defs = append(defs, configToolDefs()...)
 	defs = append(defs, doctorToolDefs(p)...)
+	defs = append(defs, serverToolDefs(p)...)
 	return defs
 }
 
