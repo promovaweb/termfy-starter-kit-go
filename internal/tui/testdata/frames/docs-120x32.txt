@@ -1,4 +1,4 @@
-   ▌ Termfy  v0.1.0  Test OS                                                                                            
+   ▌ Termfy  v0.1.1  Test OS                                                                                            
                                                                                                                         
    ╭─ Menu ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮   
    │ 1 ⌂ Overview   2 ⚙ Settings   3 ◈ Credentials   4 ≡ Docs   5 ℹ About                                           │   
@@ -9,12 +9,12 @@
    │  › cli                 │    │  Convenções                                                                      ┃   
    │    tui                 │    │                                                                                  │   
    │    mcp                 │    │  • termfy <command> [subcommand] [arguments] [options].                          │   
-   │    config              │    │  • Options aceitam --key value e --key=value. Não há agrupamento de flags        │   
-   │    exit-codes          │    │    curtas (-abc).                                                                │   
-   │    reference           │    │  • -- encerra a leitura de options; o que vem depois é argument.                 │   
-   │                        │    │  • Options globais valem em qualquer posição, antes ou depois do command.        │   
-   ╰────────────────────────╯    │  • Sem argumentos, em terminal interativo, o binário abre a TUI. Sem TTY,        │   
-                                 │    imprime o help e sai com exit code 2.                                         │   
+   │    web                 │    │  • Options aceitam --key value e --key=value. Não há agrupamento de flags        │   
+   │    config              │    │    curtas (-abc).                                                                │   
+   │    exit-codes          │    │  • -- encerra a leitura de options; o que vem depois é argument.                 │   
+   │    reference           │    │  • Options globais valem em qualquer posição, antes ou depois do command.        │   
+   │                        │    │  • Sem argumentos, em terminal interativo, o binário abre a TUI. Sem TTY,        │   
+   ╰────────────────────────╯    │    imprime o help e sai com exit code 2.                                         │   
                                  │  • Toda saída de dados vai para stdout. Avisos, progresso e erros em modo        │   
                                  │    texto vão para stderr.                                                        │   
                                  │  • Nomes de commands, subcommands, options, arguments, keys e campos de          │   

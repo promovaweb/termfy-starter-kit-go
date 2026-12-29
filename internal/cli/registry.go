@@ -135,7 +135,7 @@ func GlobalOptions() []OptionDefinition {
 			Argument: &OptionArgument{
 				Name:     "topic",
 				Optional: true,
-				Values:   []string{"cli", "tui", "mcp", "config", "exit-codes", "reference"},
+				Values:   []string{"cli", "tui", "mcp", "web", "config", "exit-codes", "reference"},
 			},
 			Description: "Print the full documentation embedded in the binary, written for AI agents. With a topic, print only that section.",
 			Recursive:   true,

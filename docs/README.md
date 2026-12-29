@@ -16,6 +16,7 @@ tabela de exit codes.
 ## Mapa
 
 - [cli.md](cli.md): commands, opções globais, convenções de saída e a referência gerada do registry.
+- [web.md](web.md): autenticação, usuários, tokens de API e clientes OAuth.
 - [tui.md](tui.md): abas, teclas, paleta, diálogos, mouse, layout, tema e como criar uma screen.
 - [configuration.md](configuration.md): settings.toml, credentials.json, master key e variáveis de ambiente.
 - [exit-codes.md](exit-codes.md): tabela de exit codes e como tratá-los.
@@ -24,8 +25,7 @@ tabela de exit codes.
 - [release.md](release.md): versão, changelog, tag, GitHub Release e binários.
 - [opencli.json](opencli.json): descrição OpenCLI gerada por `make opencli`.
 
-A série 0.1 não tem modo web. Não há `serve`, API HTTP, MCP por HTTP nem
-OAuth; quem precisa deles hoje usa o kit em Bun.
+O modo web chega em etapas. Esta etapa entrega a autenticação e a administração por `server user`, `server token` e `server oauth`, sem abrir porta. `serve`, API HTTP e MCP por HTTP chegam depois.
 
 ## Documentação embutida
 
@@ -38,7 +38,7 @@ acesso ao repositório:
 {{bin}} --skill exit-codes --json
 ```
 
-Os tópicos aceitos são `cli`, `tui`, `mcp`, `config`, `exit-codes` e
+Os tópicos aceitos são `cli`, `tui`, `mcp`, `web`, `config`, `exit-codes` e
 `reference`. O topic `reference` contém somente a referência gerada do
 registry, com commands, options e exit codes.
 

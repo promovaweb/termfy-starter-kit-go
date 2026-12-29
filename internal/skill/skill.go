@@ -21,7 +21,7 @@ import (
 )
 
 // Topics lists all topics accepted by --skill <topic> and the `skill` command.
-var Topics = []string{"cli", "tui", "mcp", "config", "exit-codes", "reference"}
+var Topics = []string{"cli", "tui", "mcp", "web", "config", "exit-codes", "reference"}
 
 var (
 	docsMu     sync.RWMutex
@@ -179,6 +179,9 @@ func SkillText(root *cli.Command, topic string) (string, error) {
 		},
 		"tui": func() string {
 			return substitute(readDoc("tui.md", "# TUI\n\nInterface de terminal do {{title}}."))
+		},
+		"web": func() string {
+			return substitute(readDoc("web.md", "# Modo web"))
 		},
 		"mcp": func() string {
 			return substitute(readDoc("mcp.md", "# MCP\n\nServidor Model Context Protocol via stdio do {{title}}."))

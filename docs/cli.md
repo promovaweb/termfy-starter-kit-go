@@ -21,7 +21,7 @@
 | `-h`, `--help` | Help do command atual. Exit code 0. |
 | `-V`, `--version` | Imprime `{{bin}} <version>`. Exit code 0. |
 | `--json` | Saída em JSON com envelope estável. Erros também saem em JSON, em stdout. |
-| `--skill [topic]` | Documentação embutida. Topics: `cli`, `tui`, `mcp`, `config`, `exit-codes`, `reference`. |
+| `--skill [topic]` | Documentação embutida. Topics: `cli`, `tui`, `mcp`, `web`, `config`, `exit-codes`, `reference`. |
 | `--opencli` | Descrição OpenCLI 0.1 da árvore de commands em JSON. |
 | `--no-color` | Desliga cores ANSI. `NO_COLOR=1` tem o mesmo efeito. |
 
@@ -59,6 +59,10 @@ os dois: o envelope para a mensagem e o code para a classe da falha.
 | `skill [topic]` | Mesmo efeito de `--skill`. |
 | `doctor` | Confere runtime Go, TTY, pasta, settings, chave e cofre. |
 | `completion <shell>` | Gera script para `bash`, `zsh` ou `fish`. |
+| `server user set\|list\|remove` | Usuários do app web no cofre cifrado. |
+| `server token create\|list\|rotate\|revoke` | Tokens de API para `/api/v1` e `/mcp`. |
+| `server oauth list\|revoke` | Clientes OAuth conectados a `/mcp`. |
+| `server reset-auth` | Apaga usuários, tokens e conexões OAuth. |
 
 ## Como adicionar um command
 
@@ -102,3 +106,5 @@ eval "$({{bin}} completion zsh)"
 `{{bin}} --skill reference` retorna somente a referência gerada, com commands,
 arguments, options e exit codes. `skill reference` tem o mesmo resultado, sem
 os capítulos da documentação.
+
+Os commands completos são `server`, `server user`, `server user set`, `server user list`, `server user remove`, `server token`, `server token create`, `server token list`, `server token rotate`, `server token revoke`, `server oauth`, `server oauth list`, `server oauth revoke` e `server reset-auth`. A administração do acesso fica em [web.md](web.md).

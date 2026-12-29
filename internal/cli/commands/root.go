@@ -22,6 +22,7 @@ func Root() *cli.Command {
 			ConfigCommand(),
 			CredentialsCommand(),
 			MCPCommand(getRoot),
+			ServerCommand(),
 			SkillCommand(getRoot),
 			DoctorCommand(),
 			CompletionCommand(getRoot),
@@ -32,6 +33,7 @@ func Root() *cli.Command {
 			m.Bin + " config set output.format json",
 			m.Bin + " credentials set openai.api_key",
 			m.Bin + " mcp",
+			m.Bin + " server user set admin --generate",
 			m.Bin + " --skill",
 		},
 	}
