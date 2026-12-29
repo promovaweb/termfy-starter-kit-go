@@ -8,6 +8,7 @@ package tui_test
 import (
 	"fmt"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -87,6 +88,18 @@ func newHarness(t *testing.T, w, h int, o harnessOptions) *harness {
 	hs.exec(hs.m.Init())
 	hs.draw()
 	return hs
+}
+
+// tabKey returns the number key of a tab, so tests survive new tabs.
+func tabKey(t *testing.T, id string) string {
+	t.Helper()
+	for i, s := range screens.All(testDeps()) {
+		if s.ID() == id {
+			return strconv.Itoa(i + 1)
+		}
+	}
+	t.Fatalf("tab %q not found", id)
+	return ""
 }
 
 func (h *harness) draw() { h.canvas = h.m.Draw() }

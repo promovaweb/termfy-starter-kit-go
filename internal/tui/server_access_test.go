@@ -630,7 +630,7 @@ func TestAccessNewTokenSurvivesLeavingTheTab(t *testing.T) {
 		t.Fatalf("the new token was never shown:\n%s", hs.text())
 	}
 	hs.mustContain("Token ci")
-	hs.key("esc", "7")
+	hs.key("esc", tabKey(t, "access"))
 	hs.mustNotContain("Creating token")
 	hs.mustContain("ci")
 }

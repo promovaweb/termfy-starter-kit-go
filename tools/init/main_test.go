@@ -79,6 +79,10 @@ func TestInitRenamesAndStillBuilds(t *testing.T) {
 	if os.Getenv("TERMFY_INIT_COPY_TEST") == "1" {
 		t.Skip("nested copy test")
 	}
+	source := app.GetManifest()
+	if source.StarterKit != "" {
+		t.Skip("this project was already created from the kit")
+	}
 	root := repoRoot(t)
 	dir := copyProject(t, root)
 
@@ -91,7 +95,11 @@ func TestInitRenamesAndStillBuilds(t *testing.T) {
 	}
 
 	manifest := read(t, filepath.Join(dir, "termfy.toml"))
-	for _, want := range []string{`bin = "notes"`, `title = "Notes"`, `version = "0.1.0"`, `starter_kit = "` + app.GetManifest().Version + `"`, "https://promovaweb.com/discord"} {
+	wants := []string{`bin = "notes"`, `title = "Notes"`, `version = "0.1.0"`, `starter_kit = "` + source.Version + `"`}
+	for _, link := range source.Links {
+		wants = append(wants, link.URL)
+	}
+	for _, want := range wants {
 		if !strings.Contains(manifest, want) {
 			t.Fatalf("termfy.toml missing %q:\n%s", want, manifest)
 		}
@@ -132,7 +140,7 @@ func TestInitRenamesAndStillBuilds(t *testing.T) {
 	// The embedded panel carries no binary identity: dist/ stays untouched
 	// and the renamed binary shows its own name from /api/v1/about.
 	agents := read(t, filepath.Join(dir, "AGENTS.md"))
-	if !strings.Contains(agents, "binário `notes`") || !strings.Contains(agents, "promovaweb/termfy") || strings.Contains(agents, "notestemplate") || strings.Contains(agents, "notes.toml") {
+	if !strings.Contains(agents, "binário `notes`") || !strings.Contains(agents, "promovaweb/termfy") || strings.Contains(agents, "notestemplate") || strings.Contains(agents, "notes.toml") || strings.Contains(agents, "notes-web") {
 		t.Fatalf("AGENTS identity/framework wrong:\n%.500s", agents)
 	}
 

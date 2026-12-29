@@ -28,6 +28,7 @@ func configToolDefs() []toolDef {
 			description:        "Lists the settings.toml keys (merged with defaults) and the known schema.",
 			inputSchema:        emptyInputSchema,
 			outputSchema:       configListOutputSchema,
+			annotations:        readOnly(),
 			handler: func(_ context.Context, _ json.RawMessage) (*mcp.CallToolResult, error) {
 				settings, err := config.ReadSettings()
 				if err != nil {
@@ -52,6 +53,7 @@ func configToolDefs() []toolDef {
 			description:        "Returns the value of a key in dot notation, e.g. output.format.",
 			inputSchema:        `{"type":"object","properties":{"key":{"type":"string","minLength":1,"description":"Key in dot notation."}},"required":["key"],"additionalProperties":false}`,
 			outputSchema:       configGetOutputSchema,
+			annotations:        readOnly(),
 			handler: func(_ context.Context, args json.RawMessage) (*mcp.CallToolResult, error) {
 				var input struct {
 					Key *string `json:"key"`
@@ -78,6 +80,7 @@ func configToolDefs() []toolDef {
 			description:        "Reports file, master key source, count and names of credentials. Never returns values.",
 			inputSchema:        emptyInputSchema,
 			outputSchema:       credentialsStatusOutputSchema,
+			annotations:        readOnly(),
 			handler: func(_ context.Context, _ json.RawMessage) (*mcp.CallToolResult, error) {
 				return structuredResult(config.VaultStatus(), false)
 			},

@@ -41,6 +41,7 @@ func serverToolDefs(p Providers) []toolDef {
 			description:        "Returns host, port, public URL, MCP URL, whether the web server answers and the counts of users, API tokens and OAuth clients. Never returns secrets.",
 			inputSchema:        `{"type":"object","properties":{}}`,
 			outputSchema:       serverStatusOutputSchema,
+			annotations:        readOnly(),
 			handler: func(ctx context.Context, _ json.RawMessage) (*mcp.CallToolResult, error) {
 				if p.ServerStatus == nil {
 					return errorResult("Server status collector is not configured."), nil

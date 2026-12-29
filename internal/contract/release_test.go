@@ -130,7 +130,7 @@ func TestReleaseNotesStayOutsideTheRepository(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(string(workflow), "> notas.md") || !strings.Contains(string(workflow), "--release-notes ${{ runner.temp }}/notas.md") {
+	if strings.Contains(string(workflow), "> release-body.md") || !strings.Contains(string(workflow), "--release-notes ${{ runner.temp }}/release-body.md") {
 		t.Fatal("release notes must be written to the runner temporary folder")
 	}
 	config, err := os.ReadFile(filepath.Join(root, ".goreleaser.yaml"))

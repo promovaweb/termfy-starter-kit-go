@@ -18,6 +18,7 @@ import (
 	"github.com/promovaweb/termfy-starter-kit-go/internal/app"
 	"github.com/promovaweb/termfy-starter-kit-go/internal/config"
 	"github.com/promovaweb/termfy-starter-kit-go/internal/tui"
+	"github.com/promovaweb/termfy-starter-kit-go/internal/tui/screens"
 )
 
 // versionText matches a printed version and the padding that follows it.
@@ -114,6 +115,22 @@ func TestTooSmall(t *testing.T) {
 	hs.mustContain("Environment")
 }
 
+// extraScreen is a tab added by a project created from the kit.
+type extraScreen struct{ tui.Screen }
+
+func (extraScreen) ID() string    { return "notes" }
+func (extraScreen) Title() string { return "Notes" }
+
+// TestExtraTabKeepsTabsApart adds an eighth tab at 80 columns.
+func TestExtraTabKeepsTabsApart(t *testing.T) {
+	setupHome(t)
+	list := screens.All(testDeps())
+	list = append(list, extraScreen{list[0]})
+	hs := newHarness(t, 80, 24, harnessOptions{screens: list})
+	hs.mustContain("1Overview 2Settings", "7Access 8Notes")
+	hs.checkGeometry(80, 24)
+}
+
 func TestTabFocusBothDirections(t *testing.T) {
 	setupHome(t)
 	hs := newHarness(t, 80, 24, harnessOptions{})
@@ -121,7 +138,8 @@ func TestTabFocusBothDirections(t *testing.T) {
 	if len(ring) < 8 {
 		t.Fatalf("focus ring too short: %v", ring)
 	}
-	if ring[0] != "tab:overview" || ring[6] != "tab:access" || ring[len(ring)-1] != "bar:palette" {
+	tabs := len(screens.All(testDeps()))
+	if ring[0] != "tab:overview" || !strings.HasPrefix(ring[tabs-1], "tab:") || strings.HasPrefix(ring[tabs], "tab:") || ring[len(ring)-1] != "bar:palette" {
 		t.Fatalf("ring is not in visual order (menu, content, footer): %v", ring)
 	}
 	seen := []string{}
@@ -429,9 +447,9 @@ func TestClickRunsTheSameAction(t *testing.T) {
 	hs.clickText("r reload")
 	hs.mustContain("Reloaded")
 	// Tabs by click, number and wheel over the menu.
-	hs.clickText("3 Credentials")
+	hs.clickText(tabKey(t, "credentials") + " Credentials")
 	hs.mustContain("Vault")
-	hs.key("2")
+	hs.key(tabKey(t, "settings"))
 	hs.mustContain("Setting details")
 	x, y := hs.find("Menu")
 	hs.wheel(x, y, 1)

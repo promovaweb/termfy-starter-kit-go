@@ -66,8 +66,8 @@ func TestCatalogMatchesDiscovery(t *testing.T) {
 	var toolNames []string
 	for _, tool := range tools.Tools {
 		toolNames = append(toolNames, tool.Name)
-		if tool.Annotations == nil || !tool.Annotations.ReadOnlyHint {
-			t.Fatalf("tool %q must declare readOnlyHint: true", tool.Name)
+		if tool.Annotations == nil {
+			t.Fatalf("tool %q must declare its annotations (readOnly() when it only reads)", tool.Name)
 		}
 	}
 	var catalogTools []string

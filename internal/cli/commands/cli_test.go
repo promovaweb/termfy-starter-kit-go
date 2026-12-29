@@ -247,7 +247,7 @@ func TestCLIEndToEnd(t *testing.T) {
 		if err := json.Unmarshal([]byte(r.stdout), &doc); err != nil {
 			t.Fatalf("invalid opencli json: %v", err)
 		}
-		if doc.OpenCLI != "0.1" || doc.Command.Name != m.Bin || len(doc.Command.Commands) != 10 {
+		if doc.OpenCLI != "0.1" || doc.Command.Name != m.Bin || len(doc.Command.Commands) != len(commands.Root().Subcommands) {
 			t.Fatalf("unexpected opencli doc: %+v", doc)
 		}
 	})

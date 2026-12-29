@@ -27,6 +27,7 @@ func doctorToolDefs(p Providers) []toolDef {
 			description:        doctorDescription,
 			inputSchema:        emptyInputSchema,
 			outputSchema:       doctorOutputSchema,
+			annotations:        readOnly(),
 			handler: func(_ context.Context, _ json.RawMessage) (*mcp.CallToolResult, error) {
 				if p.Doctor == nil {
 					return errorResult("Tool is not available."), nil

@@ -77,7 +77,8 @@ e no plugin. Depois, confirme a conexão e chame a tool `skill` no cliente.
 | `credentials_status` | nenhuma | file, master key source, count e names |
 | `server_status` | nenhuma | host, port, publicUrl, mcpUrl, running, runningVersion e contagens de autenticação |
 
-Todas as tools declaram `readOnlyHint: true`, porque nenhuma grava.
+Todas as tools do kit declaram `readOnlyHint: true`, porque nenhuma grava.
+Uma tool sem `annotations` conta como escrita e exige o escopo `write`.
 Cada campo de entrada tem descrição no schema. As tools com saída
 estruturada devolvem o mesmo objeto em `content` (texto JSON) e em
 `structuredContent`, e declaram o `outputSchema` correspondente.

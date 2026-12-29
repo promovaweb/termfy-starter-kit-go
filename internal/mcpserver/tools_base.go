@@ -32,6 +32,7 @@ func baseToolDefs(p Providers) []toolDef {
 			description:        "Returns version, executable path, runtime, platform, data directory and credits.",
 			inputSchema:        emptyInputSchema,
 			outputSchema:       aboutOutputSchema,
+			annotations:        readOnly(),
 			handler: func(_ context.Context, _ json.RawMessage) (*mcp.CallToolResult, error) {
 				if p.About == nil {
 					return errorResult("Tool is not available."), nil
@@ -46,6 +47,7 @@ func baseToolDefs(p Providers) []toolDef {
 			description:        "Lists the CLI exit codes with symbolic name and description. 0 is success.",
 			inputSchema:        emptyInputSchema,
 			outputSchema:       exitCodesOutputSchema,
+			annotations:        readOnly(),
 			handler: func(_ context.Context, _ json.RawMessage) (*mcp.CallToolResult, error) {
 				data := map[string]any{"codes": app.ExitCodeDescriptions()}
 				return structuredResult(data, false)
@@ -61,6 +63,7 @@ func baseToolDefs(p Providers) []toolDef {
 				`{"type":"object","properties":{"topic":{"type":"string","enum":[%s],"description":"Desired section. Omit for everything."}},"additionalProperties":false}`,
 				quotedTopics(),
 			),
+			annotations: readOnly(),
 			handler: func(_ context.Context, args json.RawMessage) (*mcp.CallToolResult, error) {
 				var input struct {
 					Topic *string `json:"topic"`

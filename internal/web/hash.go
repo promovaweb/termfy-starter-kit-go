@@ -27,10 +27,13 @@ func SourceHash(dir string) (string, error) {
 		if err != nil {
 			return err
 		}
-		if entry.IsDir() {
-			if entry.Name() == "node_modules" || entry.Name() == "tests" {
+		if entry.Name() == "node_modules" || entry.Name() == "tests" {
+			if entry.IsDir() {
 				return filepath.SkipDir
 			}
+			return nil // a symlinked node_modules is not a source either
+		}
+		if entry.IsDir() {
 			return nil
 		}
 		if rel, relErr := filepath.Rel(dir, path); relErr == nil && rel == "package.json" {

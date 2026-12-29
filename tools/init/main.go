@@ -142,6 +142,8 @@ var frameworkReferences = []*regexp.Regexp{
 	regexp.MustCompile(`promovaweb/termfy(?:-starter-kit(?:-(?:bun|go))?)?`),
 	regexp.MustCompile(`promovaweb\.com/(?:docs/)?termfy/`),
 	regexp.MustCompile(`termfy-(?:init|brand|clispec|spec|api-import|api|command-set|cli|tui|mcp-client|mcp|config|database|test|review|docs|release|starter-kit|\*)`),
+	// The skill, never the package of web/package.json, which is renamed.
+	regexp.MustCompile("(?:`|skills/)termfy-web\\b"),
 	regexp.MustCompile(`termfytemplate`),
 	regexp.MustCompile(`termfy\.toml`),
 	regexp.MustCompile("`termfy`[:,] (?:a )?porta de entrada"),

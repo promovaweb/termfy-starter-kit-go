@@ -779,7 +779,9 @@ func (m *Model) drawTooSmall(c *Canvas) {
 type tabFit struct {
 	icons       bool
 	numbersOnly bool
-	gap         int
+	// tight drops the space between number and title, so tabs keep a gap.
+	tight bool
+	gap   int
 }
 
 func (m *Model) tabLabel(i int, withIcon bool) string {
@@ -804,8 +806,15 @@ func (m *Model) fitTabs(room int) tabFit {
 	}
 	f := tabFit{}
 	f.icons = m.width >= 80 && room-labels(true) >= n-1
-	f.numbersOnly = !f.icons && room-labels(false) < 0
 	used := labels(f.icons)
+	if !f.icons && room-used < n-1 {
+		if saved := min(n, 9); room-used+saved >= n-1 {
+			f.tight = true
+			used -= saved
+		} else {
+			f.numbersOnly = true
+		}
+	}
 	if f.numbersOnly {
 		longest := 0
 		for i := range m.screens {
@@ -862,7 +871,11 @@ func (m *Model) drawShell(c *Canvas) {
 		if fit.numbersOnly && !selected && i < 9 {
 			line = Line{badge}
 		} else if i < 9 {
-			line = Line{badge, {Text: " " + m.tabLabel(i, fit.icons), Style: titleSt}}
+			label := m.tabLabel(i, fit.icons)
+			if !fit.tight {
+				label = " " + label
+			}
+			line = Line{badge, {Text: label, Style: titleSt}}
 		} else {
 			line = Line{{Text: m.tabLabel(i, fit.icons), Style: titleSt}}
 		}

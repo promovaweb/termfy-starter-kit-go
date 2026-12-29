@@ -4,6 +4,29 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-29
+
+### Segurança
+
+- Tools MCP novas saíam sempre marcadas como somente leitura, e um token com o
+  escopo `read` poderia chamar uma tool que grava. Cada tool agora declara as
+  próprias `annotations`; sem elas, conta como escrita e exige `write`. As
+  tools que já vêm no kit só leem e não mudam. Projeto criado da 0.1.x ou da
+  0.2.0 com tools que gravam precisa receber esta correção.
+
+### Corrigido
+
+- `make validate` passa logo após o `init`, inclusive com `--no-links` e com
+  um binário chamado `notas`.
+- O `init` preserva o nome da skill `termfy-web`.
+- Testes não dependem mais do número de commands nem da posição das abas.
+- Com oito abas em 80 colunas, os nomes no menu não ficam mais grudados.
+- `make web-check` aceita `web/node_modules` como link simbólico.
+
+### Alterado
+
+- Skills do Termfy 0.19.0.
+
 ## [0.2.0] - 2026-12-29
 
 ### Adicionado

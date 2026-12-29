@@ -11,10 +11,12 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/promovaweb/termfy-starter-kit-go/internal/app"
 	"github.com/promovaweb/termfy-starter-kit-go/internal/auth"
 	"github.com/promovaweb/termfy-starter-kit-go/internal/config"
 	"github.com/promovaweb/termfy-starter-kit-go/internal/server"
@@ -57,8 +59,12 @@ func TestAboutLinksAndLivePublicURL(t *testing.T) {
 		for _, raw := range links {
 			labels = append(labels, raw.(map[string]any)["label"].(string))
 		}
-		if len(labels) != 3 || labels[0] != "Promovaweb" || labels[1] != "Discord" || labels[2] != "WhatsApp" {
-			t.Fatalf("unexpected links: %v", labels)
+		var want []string
+		for _, link := range app.GetManifest().Links {
+			want = append(want, link.Label)
+		}
+		if !slices.Equal(labels, want) {
+			t.Fatalf("links = %v, want the manifest links %v", labels, want)
 		}
 	})
 

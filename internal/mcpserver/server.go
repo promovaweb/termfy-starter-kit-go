@@ -86,7 +86,15 @@ type toolDef struct {
 	description        string
 	inputSchema        string
 	outputSchema       string
-	handler            toolHandler
+	// annotations tells clients and the web mode what the tool does. A tool
+	// without annotations is not read-only: it needs the `write` scope.
+	annotations *mcp.ToolAnnotations
+	handler     toolHandler
+}
+
+// readOnly returns the annotations of a tool that only reads.
+func readOnly() *mcp.ToolAnnotations {
+	return &mcp.ToolAnnotations{ReadOnlyHint: true}
 }
 
 // buildToolDefs assembles the tool declarations of every group, in catalog order.
@@ -136,7 +144,7 @@ func NewServer(p Providers) *mcp.Server {
 			Title:       def.title,
 			Description: def.description,
 			InputSchema: json.RawMessage(def.inputSchema),
-			Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
+			Annotations: def.annotations,
 		}
 		if def.outputSchema != "" {
 			tool.OutputSchema = json.RawMessage(def.outputSchema)
