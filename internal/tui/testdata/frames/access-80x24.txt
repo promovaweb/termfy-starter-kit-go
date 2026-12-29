@@ -1,0 +1,24 @@
+   ▌ Termfy  v0.1.1  Test OS                                                    
+                                                                                
+   ╭─ Menu ─────────────────────────────────────────────────────────────────╮   
+   │ 1 Overview 2 Settings 3 Credentials 4 Docs 5 About 6 Server 7 Access   │   
+   ╰────────────────────────────────────────────────────────────────────────╯   
+                                                                                
+   u Users 0  t API tokens 0  c Connections 0                                   
+                                                                                
+   ╭─ Users  0 ─────────────────────────────────────────────────────────────╮   
+   │                                                                        │   
+   │  No users yet. Press a to create one; until then "termfy serve"        │   
+   │  prints a setup code.                                                  │   
+   │                                                                        │   
+   │                                                                        │   
+   │                                                                        │   
+   │                                                                        │   
+   │                                                                        │   
+   │                                                                        │   
+   │                                                                        │   
+   │  a new  p password  d remove                                           │   
+   │                                                                        │   
+   ╰────────────────────────────────────────────────────────────────────────╯   
+                                                                                
+   0 users · 0 tokens · 0/0 connected  a new  ? help  q quit     ^K commands    

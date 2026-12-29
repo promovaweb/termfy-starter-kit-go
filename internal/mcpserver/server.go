@@ -38,6 +38,9 @@ type Providers struct {
 	SkillText func(topic string) (string, error)
 	// ServerStatus returns the structured payload of the `server_status` tool.
 	ServerStatus func(ctx context.Context) (any, error)
+	// ExtraTools registers additional tools on every MCP server built with
+	// these providers (used by derived projects and template tests).
+	ExtraTools func(*mcp.Server)
 }
 
 // ToolCatalogEntry describes one registered tool in the `mcp --list` catalog.
@@ -147,6 +150,9 @@ func NewServer(p Providers) *mcp.Server {
 	}
 	registerResources(server, p)
 	registerPrompts(server)
+	if p.ExtraTools != nil {
+		p.ExtraTools(server)
+	}
 	return server
 }
 

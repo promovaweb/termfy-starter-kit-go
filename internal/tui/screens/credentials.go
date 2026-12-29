@@ -145,7 +145,7 @@ func (s *Credentials) save(ctx *tui.Context, adding bool) {
 			if !ok {
 				return
 			}
-			ctx.Async(func() any {
+			ctx.Do(func() any {
 				return credentialsChanged{message: "Credential saved", err: config.SetCredential(name, value)}
 			})
 		})
@@ -187,7 +187,7 @@ func (s *Credentials) remove(ctx *tui.Context) {
 		if !ok {
 			return
 		}
-		ctx.Async(func() any {
+		ctx.Do(func() any {
 			_, err := config.RemoveCredential(name)
 			return credentialsChanged{message: "Credential removed", err: err}
 		})

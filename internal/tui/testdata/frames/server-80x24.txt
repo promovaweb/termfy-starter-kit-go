@@ -1,0 +1,24 @@
+   ▌ Termfy  v0.1.1  Test OS                                                    
+                                                                                
+   ╭─ Menu ─────────────────────────────────────────────────────────────────╮   
+   │ 1 Overview 2 Settings 3 Credentials 4 Docs 5 About 6 Server 7 Access   │   
+   ╰────────────────────────────────────────────────────────────────────────╯   
+                                                                                
+   ╭─ Server ────────────────────────╮    ╭─ Access ────────────────────────╮   
+   │                                 │    │                                 │   
+   │  State    • stopped             │    │  Users     ! no user yet        │   
+   │  Listen   127.0.0.1:48190       │    │  Tokens    0                    │   
+   │  MCP      http://127.0.0.1:481  │    │  Clients   0 of 0 connected     │   
+   │                                 │    │                                 │   
+   │                                 │    │  a manage access                │   
+   │                                 │    │                                 │   
+   ╰─────────────────────────────────╯    ╰─────────────────────────────────╯   
+                                                                                
+   ╭─ Connect ──────────────────────────────────────────────────────────────╮   
+   │                                                                        │   
+   │  CHATGPT AND CLAUDE.AI                                                 ┃   
+   │  u public URL  c copy MCP URL  a manage access  r check again          │   
+   │                                                                        │   
+   ╰────────────────────────────────────────────────────────────────────────╯   
+                                                                                
+   stopped  u public URL  r check again  ? help  q quit          ^K commands    

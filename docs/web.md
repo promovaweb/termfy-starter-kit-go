@@ -129,6 +129,7 @@ Todo cliente é público. O código de autorização vale 60 segundos e uma vez.
 {{bin}} server token create ci --scope read --expires 90
 {{bin}} server token list
 {{bin}} server token rotate tok_0123456789
+{{bin}} server token rotate tok_0123456789 --expires 90
 {{bin}} server token revoke tok_0123456789
 ```
 
@@ -183,16 +184,34 @@ Erros respondem `{ "error": { "code", "message", "issues"? } }`. Tokens OAuth va
 
 ## Administração
 
-```bash
-{{bin}} server status
-{{bin}} server connect
-{{bin}} server user list
-{{bin}} server token rotate tok_0123456789
-{{bin}} server oauth list
-{{bin}} server reset-auth --yes
-```
+Pelo CLI:
+
+| Command | Opções | Função |
+| --- | --- | --- |
+| `{{bin}} serve` | `--host`, `--port`, `--public-url`, `--open` | Sobe o painel web, `/api/v1`, `/mcp` e OAuth 2.1. |
+| `{{bin}} server status` | globais | Mostra endereço configurado, estado do servidor e contagens de acesso. |
+| `{{bin}} server connect` | globais | Confere HTTPS, porta 443, `/healthz`, OAuth e `/mcp` na URL pública. |
+| `{{bin}} server user set <username>` | `--stdin`, `--generate` | Cria um usuário ou troca a senha. |
+| `{{bin}} server user list` | globais | Lista usuários com criação e último login. |
+| `{{bin}} server user remove <username>` | globais | Remove o usuário e encerra sessões e conexões OAuth dele. |
+| `{{bin}} server token create <name>` | `--scope`, `--expires` | Cria um token de API e imprime o valor uma vez. |
+| `{{bin}} server token list` | globais | Lista tokens sem valores. |
+| `{{bin}} server token rotate <id>` | `--expires` | Gera valor novo e invalida o antigo na mesma gravação. |
+| `{{bin}} server token revoke <id>` | globais | Revoga um token de API pelo id. |
+| `{{bin}} server oauth list` | globais | Lista clientes OAuth e estado de conexão. |
+| `{{bin}} server oauth revoke <client-id>` | globais | Desconecta um cliente OAuth e revoga seus tokens. |
+| `{{bin}} server reset-auth` | `-y`, `--yes` | Remove todos os usuários, tokens e conexões OAuth, preservando credenciais. |
 
 A tool MCP `server_status` devolve o endereço configurado, se o servidor responde e as contagens de autenticação sem segredos.
+
+### Administrar pela TUI
+
+Quem prefere o terminal interativo administra o modo web pelas abas **Server** e **Access** (`{{bin}} tui --tab server` ou `{{bin}} tui --tab access`), mesmo com o servidor parado:
+
+- **Server**: mostra endereço de escuta, estado (`running` ou `stopped`), URL pública, URL do MCP e contagens de usuários, tokens e clientes conectados. `u` edita `server.public_url`, `c` copia a URL do MCP, `r` testa `/healthz` de novo e `a` abre a aba Access.
+- **Access**: gerencia usuários (`a` cria, `p` troca ou gera senha, `d` remove com aviso extra ao apagar o último), tokens de API (`a` cria com escopos e validade, `o` rotaciona, `d` revoga) e conexões OAuth (`d` desconecta). Toda ação destrutiva pede confirmação, operações lentas (como argon2id) rodam em segundo plano sem travar o teclado e senhas geradas ou tokens novos aparecem uma única vez no diálogo `Secret`, ocultos até `v` e com `c` para copiar.
+
+Os detalhes das abas e teclas estão em [tui.md](tui.md).
 
 ## Roteiro no navegador
 

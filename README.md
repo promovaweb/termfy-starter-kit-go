@@ -106,20 +106,20 @@ termfy
 ```
 
 Sem argumentos em um terminal interativo, o binário abre a TUI com as abas
-Overview, Settings, Credentials, Docs e About.
+Overview, Settings, Credentials, Docs, About, Server e Access.
 
 ## Commands
 
 | Command | Função |
 | --- | --- |
-| `termfy` | abre a TUI com as abas Overview, Settings, Credentials, Docs e About |
-| `termfy tui [--tab overview\|settings\|credentials\|docs\|about]` | abre a TUI em uma aba |
+| `termfy` | abre a TUI com as abas Overview, Settings, Credentials, Docs, About, Server e Access |
+| `termfy tui [--tab overview\|settings\|credentials\|docs\|about\|server\|access]` | abre a TUI em uma aba |
 | `termfy about` | versão, executável, runtime, plataforma, links e créditos |
 | `termfy config list\|get\|set\|unset\|path\|schema` | preferências em `settings.toml` |
 | `termfy credentials set\|get\|list\|remove\|status\|clear\|rotate-key` | segredos cifrados em `credentials.json` |
 | `termfy mcp [--list]` | servidor MCP via stdio |
 | `termfy serve` | painel web, API HTTP, MCP por HTTP e OAuth 2.1 |
-| `termfy server user\|token\|oauth\|status\|connect` | usuários, tokens, clientes OAuth e diagnóstico do servidor |
+| `termfy server user\|token\|oauth\|status\|connect\|reset-auth` | usuários, tokens, clientes OAuth, diagnóstico e limpeza de autenticação |
 | `termfy doctor` | diagnóstico de runtime, terminal e configuração |
 | `termfy completion bash\|zsh\|fish` | scripts de completion |
 | `termfy skill [topic]` | documentação embutida |
@@ -131,7 +131,7 @@ Options globais: `--help`, `--version`, `--json`, `--skill [topic]`,
 
 ```bash
 termfy --skill            # tudo, em Markdown
-termfy --skill mcp        # uma seção: cli, tui, mcp, config, exit-codes, reference
+termfy --skill mcp        # uma seção: cli, tui, mcp, web, config, exit-codes, reference
 termfy --opencli          # descrição OpenCLI em JSON
 ```
 
@@ -197,6 +197,7 @@ About da TUI. O `init` herda a lista; `--no-links` grava a lista vazia.
 - [docs/cli.md](docs/cli.md): commands e opções.
 - [docs/tui.md](docs/tui.md): abas, teclas, tema e telas.
 - [docs/mcp.md](docs/mcp.md): tools, resources e prompts.
+- [docs/web.md](docs/web.md): modo web, painel, API HTTP, MCP por HTTP e OAuth 2.1.
 - [docs/configuration.md](docs/configuration.md): settings, cofre e variáveis.
 - [docs/customize-template.md](docs/customize-template.md): criar um binário.
 - [docs/release.md](docs/release.md): versão, tag e GitHub Release.
@@ -206,11 +207,11 @@ About da TUI. O `init` herda a lista; `--no-links` grava a lista vazia.
 
 | Projeto | Uso |
 | --- | --- |
-| [Termfy](https://github.com/promovaweb/termfy) | framework de CLI, TUI e MCP da Promovaweb |
+| [Termfy](https://github.com/promovaweb/termfy) | framework de CLI, TUI, MCP e web da Promovaweb |
 | [Go](https://go.dev) | linguagem, compilador e biblioteca padrão |
 | [Cobra](https://cobra.dev) | árvore de comandos |
 | [Bubble Tea](https://charm.land) | interface de terminal |
-| [MCP Go SDK](https://github.com/modelcontextprotocol/go-sdk) | servidor MCP via stdio |
+| [MCP Go SDK](https://github.com/modelcontextprotocol/go-sdk) | servidor MCP via stdio e HTTP |
 | [BurntSushi TOML](https://github.com/BurntSushi/toml) | leitura e escrita de TOML |
 | [modernc.org/sqlite](https://modernc.org/sqlite) | SQLite em Go puro, só nos stubs de banco |
 

@@ -25,6 +25,7 @@ repositório. Mantenha uma issue por mudança.
 go run . --help
 go run . about --json
 go run . mcp --list
+go run . serve
 go run .
 ```
 
@@ -76,6 +77,7 @@ make docs-check
 make skills-check
 make agents-check
 make opencli
+make web-check
 make init ARGS="--name mycli --title MyCLI"
 ```
 

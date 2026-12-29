@@ -1,0 +1,16 @@
+ ▌ Termfy  v0.1.1  Test OS                                  
+ ╭─ Menu ─────────────────────────────────────────────────╮ 
+ │ 1   2   3   4   5   6 Server   7                       │ 
+ ╰────────────────────────────────────────────────────────╯ 
+ ╭─ Server ─────────────────╮ ╭─ Access ──────────────────╮ 
+ │ State   • stopped        │ │ Users    ! no user yet    │ 
+ │ Listen  127.0.0.1:48190  │ │ Tokens   0                │ 
+ │ MCP     http://127.0.0.1 │ │ Clients  0 of 0 connected │ 
+ │                          │ │                           │ 
+ │                          │ │ a manage access           │ 
+ ╰──────────────────────────╯ ╰───────────────────────────╯ 
+ ╭─ Connect ──────────────────────────────────────────────╮ 
+ │ → termfy serve  → start the server                     ┃ 
+ │ u public URL  c copy MCP URL  a manage access          │ 
+ ╰────────────────────────────────────────────────────────╯ 
+ stopped  ? help  q quit                       ^K commands  

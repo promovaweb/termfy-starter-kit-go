@@ -27,6 +27,10 @@ internal/
     commands/             um arquivo por command e root.go
   skill/
     skill.go              docs/ embutida e referência gerada do registry
+  mcpserver/              servidor MCP via stdio, tools, resources e prompts
+  auth/                   usuários, tokens de API e OAuth 2.1 no cofre cifrado
+  server/                 serve, API /api/v1, OpenAPI, MCP por HTTP e OAuth
+  web/                    build do painel embutido por go:embed (dist/ versionado)
   tui/
     shell.go              model do Bubble Tea: cabeçalho, Menu, barra e foco
     screen.go             contrato Screen e Action
@@ -38,11 +42,13 @@ internal/
     icons.go              conjuntos nerd, unicode e ascii
     markdown.go           Markdown pelo Glamour com cores de slot
     run.go                Start e preferências tui.*
-    screens/              uma aba por arquivo: Overview, Settings, Credentials, Docs, About
+    screens/              uma aba por arquivo: Overview, Settings, Credentials, Docs, About, Server, Access
     testdata/frames/      quadros de referência dos testes
   contract/               testes de contrato e compatibilidade do cofre
+web/                      fontes React do painel, com build e testes próprios
 tools/
   checkopencli/           confere se docs/opencli.json bate com o registry
+  checkweb/               confere o hash das fontes de web/ contra internal/web/dist/
 docs/                     documentação embutida no binário
 ```
 

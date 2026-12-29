@@ -4,8 +4,8 @@
   "info": {
     "title": "Termfy",
     "version": "0.1.1",
-    "summary": "CLI, TUI and MCP server skeleton in Go, with the Termfy framework skills installed.",
-    "description": "CLI, TUI and MCP server skeleton in Go, with the Termfy framework skills installed. Without arguments it opens the TUI; \"termfy mcp\" starts the MCP server over stdio; any other command runs as a CLI with text or --json output.",
+    "summary": "CLI, TUI, MCP and web server skeleton in Go, with the Termfy framework skills installed.",
+    "description": "CLI, TUI, MCP and web server skeleton in Go, with the Termfy framework skills installed. Without arguments it opens the TUI; \"termfy mcp\" starts the MCP server over stdio; any other command runs as a CLI with text or --json output.",
     "contact": {
       "name": "Promovaweb",
       "url": "https://promovaweb.com"
@@ -20,7 +20,7 @@
   },
   "command": {
     "name": "termfy",
-    "description": "CLI, TUI and MCP server skeleton in Go, with the Termfy framework skills installed.",
+    "description": "CLI, TUI, MCP and web server skeleton in Go, with the Termfy framework skills installed.",
     "options": [
       {
         "name": "--help",
@@ -99,7 +99,9 @@
                   "settings",
                   "credentials",
                   "docs",
-                  "about"
+                  "about",
+                  "server",
+                  "access"
                 ]
               }
             ]

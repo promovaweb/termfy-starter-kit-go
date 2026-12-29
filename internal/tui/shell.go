@@ -71,6 +71,12 @@ type asyncMsg struct {
 	payload any
 }
 
+// doneMsg answers Context.Do and is never dropped.
+type doneMsg struct {
+	target  Screen
+	payload any
+}
+
 type paletteTimeoutMsg struct{}
 type watchTickMsg struct{}
 type watchResultMsg struct {
@@ -439,6 +445,8 @@ func (m *Model) update(msg tea.Msg) {
 			return // a late answer of a screen that was left or rebuilt
 		}
 		s.Update(m.ctx(s), msg.payload)
+	case doneMsg:
+		msg.target.Update(m.ctx(msg.target), msg.payload)
 	case toastExpireMsg:
 		m.dropToast(msg.id)
 	case slideMsg:

@@ -63,7 +63,7 @@ func normalize(lines []string) string {
 func TestReferenceFrames(t *testing.T) {
 	setupHome(t)
 	seedVault(t)
-	for _, tab := range []string{"overview", "settings", "credentials", "docs", "about"} {
+	for _, tab := range []string{"overview", "settings", "credentials", "docs", "about", "server", "access"} {
 		for _, size := range sizes {
 			w, h := size[0], size[1]
 			name := tab + "-" + strconv.Itoa(w) + "x" + strconv.Itoa(h)
@@ -121,7 +121,7 @@ func TestTabFocusBothDirections(t *testing.T) {
 	if len(ring) < 8 {
 		t.Fatalf("focus ring too short: %v", ring)
 	}
-	if ring[0] != "tab:overview" || ring[4] != "tab:about" || ring[len(ring)-1] != "bar:palette" {
+	if ring[0] != "tab:overview" || ring[6] != "tab:access" || ring[len(ring)-1] != "bar:palette" {
 		t.Fatalf("ring is not in visual order (menu, content, footer): %v", ring)
 	}
 	seen := []string{}
@@ -429,7 +429,7 @@ func TestClickRunsTheSameAction(t *testing.T) {
 	hs.clickText("r reload")
 	hs.mustContain("Reloaded")
 	// Tabs by click, number and wheel over the menu.
-	hs.clickText("3 ◈ Credentials")
+	hs.clickText("3 Credentials")
 	hs.mustContain("Vault")
 	hs.key("2")
 	hs.mustContain("Setting details")

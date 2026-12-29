@@ -141,7 +141,7 @@ func (s *Settings) Update(ctx *tui.Context, msg any) {
 
 // write applies a change to settings.toml in a command.
 func (s *Settings) write(ctx *tui.Context, key string, change func(config.Settings)) {
-	ctx.Async(func() any {
+	ctx.Do(func() any {
 		settings, err := config.ReadSettings()
 		if err == nil {
 			change(settings)

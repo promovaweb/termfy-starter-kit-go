@@ -71,7 +71,7 @@ e no plugin. Depois, confirme a conexão e chame a tool `skill` no cliente.
 | `doctor` | nenhuma | `{ checks, ok }`; `isError: true` se houver `fail` |
 | `about` | nenhuma | identidade, runtime, plataforma, pasta de dados e créditos |
 | `exit_codes` | nenhuma | tabela de exit codes |
-| `skill` | `topic?` (`cli`, `tui`, `mcp`, `config`, `exit-codes`, `reference`) | documentação em Markdown |
+| `skill` | `topic?` (`cli`, `tui`, `mcp`, `web`, `config`, `exit-codes`, `reference`) | documentação em Markdown |
 | `config_list` | nenhuma | keys de settings.toml em vigor e o schema |
 | `config_get` | `key` | valor da key; `isError` quando não existe |
 | `credentials_status` | nenhuma | file, master key source, count e names |

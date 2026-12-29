@@ -79,7 +79,7 @@ do `CLISPEC.md` e mude o status da spec para `done`.
    - `termfy-command-set`: família `recurso verbo` com tools e screen;
    - `termfy-mcp`: tools, resources e prompts;
    - `termfy-tui`: screens, tema e interação por teclado;
-   - `termfy-web`: páginas e API do modo web, que chega na 0.2.0;
+   - `termfy-web`: páginas, API e autenticação do modo web;
    - `termfy-test`: testes em todos os modos;
    - `termfy-review`: auditoria da entrega, sem editar;
    - `termfy-docs`: melhorar a documentação embutida em `docs/`;

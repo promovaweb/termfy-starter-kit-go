@@ -46,7 +46,7 @@ type Deps struct {
 }
 
 // IDs are the screen ids in tab order, accepted by tui.initialTab and --tab.
-var IDs = []string{"overview", "settings", "credentials", "docs", "about"}
+var IDs = []string{"overview", "settings", "credentials", "docs", "about", "server", "access"}
 
 // All returns a fresh set of screens in tab order.
 func All(d Deps) []tui.Screen {
@@ -56,6 +56,8 @@ func All(d Deps) []tui.Screen {
 		NewCredentials(),
 		NewDocs(d),
 		NewAbout(d),
+		NewServer(),
+		NewAccess(),
 	}
 }
 

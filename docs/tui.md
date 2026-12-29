@@ -16,6 +16,8 @@ aba Docs. O código fica em `internal/tui/`, e cada aba em um arquivo de
 | Credentials | `vault` | Nomes das credenciais do cofre, origem da master key, total e arquivo do cofre. Valores não aparecem. `a` cria, `Enter` ou `e` troca o valor, `d` remove. |
 | Docs | `docs` | Índice dos tópicos da documentação embutida e o documento em Markdown, com rolagem. `t` escolhe o tópico. |
 | About | `about` | Binary, Project, Credits e, no layout largo, Standards. `c` copia o link do projeto. |
+| Server | `link` | Modo web: endereço, estado do servidor, URL do MCP, contagens de acesso e como conectar o ChatGPT e o claude.ai. `u` edita a URL pública, `c` copia a URL do MCP, `r` confere de novo e `a` abre a aba Access. |
+| Access | `user` | Quem acessa o modo web: usuários, tokens de API e conexões OAuth, com criação, troca de senha, rotação, revogação e desconexão. Detalhes na seção [Aba Access](#aba-access). |
 
 A primeira linha reúne o nome, a versão e a distribuição Linux (de
 `/etc/os-release`) ou o nome do sistema operacional. Abaixo dela, o Menu
@@ -27,7 +29,8 @@ o número.
 
 O clique abre a aba e a roda do mouse sobre o Menu troca de aba. A aba
 inicial vem de `tui.initialTab` em settings.toml ou de `--tab`, com os
-valores `overview`, `settings`, `credentials`, `docs` e `about`.
+valores `overview`, `settings`, `credentials`, `docs`, `about`, `server` e
+`access`.
 
 ## Teclas
 
@@ -119,6 +122,71 @@ fora. `c` envia o valor ao terminal por OSC 52. Como o OSC 52 não confirma
 a gravação, o toast diz que o texto foi enviado e pede para colar e
 conferir. É a única exceção à regra de que segredo nunca chega a um frame.
 
+## Aba Server
+
+A aba Server resume o modo web sem exigir que o servidor esteja no ar. Ela
+lê `settings.toml` e o cofre e testa `/healthz` em segundo plano via
+`ctx.Async`, com spinner visível enquanto consulta, sem travar o teclado.
+
+O cartão Server mostra estado (`running` com versão ou `stopped`), endereço
+de escuta (`host:port`), URL do painel web (a partir de 30 linhas de altura)
+e URL do MCP. O cartão Access mostra contagens de usuários, tokens de API e
+clientes OAuth conectados, com botão para abrir a aba Access. O cartão
+Connect traz os passos para ligar ChatGPT e claude.ai.
+
+Ações disponíveis por tecla, barra inferior, paleta e botões: `u` edita
+`server.public_url`, `c` copia a URL do MCP (OSC 52), `a` abre a aba Access
+e `r` confere `/healthz` de novo.
+
+## Aba Access
+
+A aba Access, logo depois de Server, gerencia quem chega ao modo web sem
+sair do terminal. Ela lê o cofre e funciona com o servidor parado. Três
+painéis:
+
+| Painel | Colunas | Ações |
+| --- | --- | --- |
+| Users | usuário, criação e último login | `a` cria, `p` troca a senha, `d` remove |
+| API tokens | nome, prefixo, scopes, validade e último uso | `a` cria, `o` rotaciona, `d` revoga |
+| Connections | cliente, estado, scopes e último uso | `d` desconecta |
+
+`a` e `d` valem para o painel em foco. `p` age sempre no usuário
+selecionado e `o` no token selecionado. `u`, `t` e `c` levam o foco para
+Users, API tokens e Connections. `↑` `↓` `j` `k` andam na lista em foco e
+`r` recarrega. `Tab` e `Shift+Tab` percorrem os seletores de painel, as
+linhas e os botões; no modo de duas faixas, o painel do controle em foco
+passa a ser o painel das ações e ganha a borda de destaque. Cada botão roda
+a mesma função da tecla.
+
+Criar usuário e trocar senha perguntam primeiro como definir a senha: gerar
+uma senha forte (primeira opção) ou digitar. A senha digitada é pedida duas
+vezes, com `Secret: true`, e precisa de pelo menos 10 caracteres. Senhas
+diferentes mantêm o diálogo aberto e não gravam nada. O hash argon2id e
+toda gravação no cofre rodam em `ctx.Do`, com spinner e texto de
+progresso visíveis sem travar o teclado. A senha gerada aparece uma única
+vez no diálogo `Secret`.
+
+O token novo recebe nome, scopes (`read` e `write`, só `read` ou `admin`) e
+validade: sem vencimento, 30, 90 ou 365 dias. Rotacionar gera um valor e um
+id novos, mantém nome e scopes e invalida o valor antigo na mesma gravação.
+O valor do token novo ou rotacionado aparece só no diálogo `Secret`; os
+painéis mostram apenas o prefixo.
+
+Remover, revogar, rotacionar e desconectar pedem confirmação. Remover o
+último usuário avisa que o servidor volta ao primeiro acesso: `{{bin}} serve`
+imprime um código de setup e o painel web pede um usuário novo. Se o usuário
+virou o último com o diálogo aberto, a aba pede uma segunda confirmação com
+esse aviso. Uma ação confirmada vale para o item que o diálogo mostrou,
+mesmo que a lista mude enquanto ele está aberto. `Esc` em qualquer diálogo
+cancela sem gravar.
+
+Com 80 colunas ou mais e 30 linhas ou mais, Users e Connections dividem a
+faixa de cima e API tokens ocupa a de baixo. Em terminais menores, uma linha
+de seletores (`u Users`, `t API tokens`, `c Connections`, com as contagens)
+fica acima de um painel por vez. `Enter` ou clique num seletor mostra o
+painel dele, e `Tab` segue para as linhas e os botões do painel visível.
+Cada painel vazio diz o que fazer.
+
 ## Mouse
 
 Com `tui.mouse` em `true`, o padrão, o clique numa aba abre a aba; numa
@@ -165,7 +233,7 @@ há conteúdo excedente.
 e data de cada um a cada segundo. Quando outro processo muda um deles, a
 tela recarrega e o toast `Updated from disk` aparece. Uma gravação feita
 pela própria tela não dispara o aviso, porque o recarregamento grava a nova
-referência. Overview, Settings e Credentials observam settings.toml,
+referência. Overview, Settings, Credentials, Server e Access observam settings.toml,
 credentials.json e master.key.
 
 Quando a janela do terminal perde o foco, o shell chama `OnPause`; ao
@@ -183,6 +251,10 @@ e o valor devolvido chega ao `Update(ctx, msg)` da mesma tela. Cada tela tem
 um contador de geração, que avança quando ela abre, fecha ou recarrega. Uma
 resposta de uma geração antiga é descartada, então a resposta de uma tela
 que já fechou nunca altera a tela atual.
+
+Gravação usa `ctx.Do(func() any { ... })`. A resposta sempre chega à tela que
+pediu, mesmo que ela tenha sido fechada ou recarregada no meio. Sem isso, um
+token recém-criado, que aparece uma única vez, poderia se perder.
 
 ## Ícones
 

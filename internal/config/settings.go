@@ -86,7 +86,7 @@ var settingsSchema = []SettingDefinition{
 		Key:         "tui.initialTab",
 		Type:        SettingEnum,
 		Default:     "overview",
-		Values:      []string{"overview", "settings", "credentials", "docs", "about"},
+		Values:      []string{"overview", "settings", "credentials", "docs", "about", "server", "access"},
 		Description: "Tab opened when the TUI starts.",
 	},
 	{

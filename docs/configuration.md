@@ -29,7 +29,7 @@ Keys em notação de ponto. O schema do esqueleto:
 | `output.format` | `text` ou `json` | `text` | formato padrão da saída do CLI |
 | `output.colors` | boolean | `true` | cores ANSI na saída de texto |
 | `tui.icons` | `auto`, `nerd`, `unicode` ou `ascii` | `auto` | conjunto de ícones da TUI; `auto` usa `nerd` no Ghostty, no Kitty, no WezTerm e no Omarchy, `ascii` no console Linux e `unicode` nos demais terminais |
-| `tui.initialTab` | `overview`, `settings`, `credentials`, `docs` ou `about` | `overview` | aba aberta ao iniciar a TUI |
+| `tui.initialTab` | `overview`, `settings`, `credentials`, `docs`, `about`, `server` ou `access` | `overview` | aba aberta ao iniciar a TUI |
 | `tui.motion` | boolean | `true` | animações curtas de diálogos, toasts e spinners; `false` deixa a interface estática |
 | `tui.mouse` | boolean | `true` | mouse na TUI: clique, hover e roda. `false` devolve a seleção de texto ao terminal |
 | `tui.theme` | `terminal` | `terminal` | paleta da TUI: os 16 slots ANSI e as cores padrão do terminal, lidos por OSC 4, 10 e 11 ao abrir |
@@ -66,9 +66,8 @@ Commands:
 ```
 
 Keys fora do schema são aceitas como texto e preservadas na leitura e na
-gravação, incluindo keys `server.*` gravadas por versões com modo web. Para que
-uma key nova ganhe tipo, padrão e documentação, acrescente-a a `settingsSchema`
-em `internal/config/settings.go`.
+gravação. Para que uma key nova ganhe tipo, padrão e documentação,
+acrescente-a a `settingsSchema` em `internal/config/settings.go`.
 
 ## credentials.json
 

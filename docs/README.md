@@ -17,8 +17,9 @@ tabela de exit codes.
 ## Mapa
 
 - [cli.md](cli.md): commands, opções globais, convenções de saída e a referência gerada do registry.
-- [web.md](web.md): painel embutido, autenticação, usuários, tokens de API e clientes OAuth.
-- [tui.md](tui.md): abas, teclas, paleta, diálogos, mouse, layout, tema e como criar uma screen.
+- [mcp.md](mcp.md): servidor MCP via stdio, tools, resources, prompts e configuração nos clientes.
+- [web.md](web.md): painel embutido, API HTTP, MCP por HTTP, OAuth 2.1 e administração pelo CLI e pela TUI.
+- [tui.md](tui.md): abas (incluindo Server e Access), teclas, paleta, diálogos, mouse, layout, tema e como criar uma screen.
 - [configuration.md](configuration.md): settings.toml, credentials.json, master key e variáveis de ambiente.
 - [exit-codes.md](exit-codes.md): tabela de exit codes e como tratá-los.
 - [architecture.md](architecture.md): pastas, camadas e fluxo de execução.

@@ -49,7 +49,14 @@ func (c *Context) GoTo(id string) {
 }
 
 // Refresh rebuilds the active screen from scratch (OnLeave, Mount, OnEnter).
-func (c *Context) Refresh() { c.m.refresh() }
+//
+// A screen that is no longer open ignores it: opening it again mounts it.
+func (c *Context) Refresh() {
+	if c.screen != nil && c.m.current() != c.screen {
+		return
+	}
+	c.m.refresh()
+}
 
 // Notify shows a toast at the bottom right for a few seconds.
 func (c *Context) Notify(message string, tone NotifyTone) { c.m.toast(message, tone) }
@@ -98,6 +105,19 @@ func (c *Context) Async(work func() any) {
 	gen := c.m.gens[id]
 	c.m.pending = append(c.m.pending, func() tea.Msg {
 		return asyncMsg{screen: id, gen: gen, payload: work()}
+	})
+}
+
+// Do runs work that changes data outside the event loop. Unlike Async, the
+// answer always reaches the screen, even when it was left or reloaded in the
+// meantime: a new secret shown once must never be dropped.
+func (c *Context) Do(work func() any) {
+	if c.screen == nil {
+		return
+	}
+	target := c.screen
+	c.m.pending = append(c.m.pending, func() tea.Msg {
+		return doneMsg{target: target, payload: work()}
 	})
 }
 

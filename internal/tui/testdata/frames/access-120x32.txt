@@ -1,0 +1,32 @@
+   ▌ Termfy  v0.1.1  Test OS                                                                                            
+                                                                                                                        
+   ╭─ Menu ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮   
+   │ 1 ⌂ Overview   2 ⚙ Settings   3 ◈ Credentials   4 ≡ Docs   5 ℹ About   6 ↗ Server   7 ● Access                 │   
+   ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯   
+                                                                                                                        
+   ╭─ Users  0 ──────────────────────────────────────────╮    ╭─ Connections  0 ────────────────────────────────────╮   
+   │                                                     │    │                                                     │   
+   │  No users yet. Press a to create one; until then    │    │  No connections. Add the MCP URL from the Server    │   
+   │  "termfy serve" prints a setup code.                │    │  tab as a connector in ChatGPT or claude.ai.        │   
+   │                                                     │    │                                                     │   
+   │                                                     │    │                                                     │   
+   │                                                     │    │                                                     │   
+   │                                                     │    │                                                     │   
+   │  a new  p password  d remove                        │    │  d disconnect                                       │   
+   │                                                     │    │                                                     │   
+   ╰─────────────────────────────────────────────────────╯    ╰─────────────────────────────────────────────────────╯   
+                                                                                                                        
+   ╭─ API tokens  0 ────────────────────────────────────────────────────────────────────────────────────────────────╮   
+   │                                                                                                                │   
+   │  No API tokens. Press a to create one for n8n, scripts or CI.                                                  │   
+   │                                                                                                                │   
+   │                                                                                                                │   
+   │                                                                                                                │   
+   │                                                                                                                │   
+   │                                                                                                                │   
+   │                                                                                                                │   
+   │  a new  o rotate  d revoke                                                                                     │   
+   │                                                                                                                │   
+   ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯   
+                                                                                                                        
+   0 users · 0 tokens · 0/0 connected  a new  p password  o rotate  d remove  r reload  ? help  q quit   ^K commands    
