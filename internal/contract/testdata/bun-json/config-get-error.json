@@ -1,0 +1,12 @@
+{
+  "ok": false,
+  "command": "termfy config get",
+  "error": {
+    "code": 3,
+    "name": "CONFIG",
+    "message": "Key \"does.not.exist\" does not exist. See \"termfy config schema\".",
+    "details": {
+      "key": "does.not.exist"
+    }
+  }
+}

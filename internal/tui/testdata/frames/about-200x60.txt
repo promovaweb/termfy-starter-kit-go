@@ -1,0 +1,60 @@
+   ▌ Termfy  v0.1.0  Test OS                                                                                                                                                                            
+                                                                                                                                                                                                        
+   ╭─ Menu ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮   
+   │ 1 ⌂ Overview   2 ⚙ Settings   3 ◈ Credentials   4 ≡ Docs   5 ℹ About                                                                                                                           │   
+   ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯   
+                                                                                                                                                                                                        
+   ╭─ Binary ────────────────────────────────────────────────────────────────────────────────────╮    ╭─ Credits ───────────────────────────────────────────────────────────────────────────────────╮   
+   │                                                                                             │    │                                                                                             │   
+   │  Termfy  v0.1.0                                                                             │    │  Go   https://go.dev                                                                        │   
+   │  Executable   /usr/local/bin/termfy                                                         │    │  compiler, runtime and standard library                                                     │   
+   │  Runtime      Go 1.27                                                                       │    │                                                                                             │   
+   │  Platform     linux-amd64                                                                   │    │  Cobra   https://cobra.dev                                                                  │   
+   │  PID          4242                                                                          │    │  command-line interface tree                                                                │   
+   │  Data         /home/user/.termfy                                                            │    │                                                                                             │   
+   │                                                                                             │    │  Bubble Tea   https://charm.land                                                            │   
+   ╰─────────────────────────────────────────────────────────────────────────────────────────────╯    │  terminal user interface framework                                                          │   
+                                                                                                      │                                                                                             │   
+   ╭─ Project ───────────────────────────────────────────────────────────────────────────────────╮    │  MCP Go SDK   https://modelcontextprotocol.io                                               │   
+   │                                                                                             │    │  Model Context Protocol server over stdio                                                   │   
+   │  Author       Promovaweb                                                                    │    │                                                                                             │   
+   │  License      MIT                                                                           │    │  OpenCLI   https://opencli.org                                                              │   
+   │  Site         https://promovaweb.com                                                        │    │  standard description of the command-line interface                                         │   
+   │  Repository   https://github.com/promovaweb/termfy-starter-kit-go                           │    │                                                                                             │   
+   │                                                                                             │    │  BurntSushi TOML   https://github.com/BurntSushi/toml                                       │   
+   │  c copy link                                                                                │    │  TOML configuration parser and encoder                                                      │   
+   │                                                                                             │    │                                                                                             │   
+   ╰─────────────────────────────────────────────────────────────────────────────────────────────╯    ╰─────────────────────────────────────────────────────────────────────────────────────────────╯   
+                                                                                                                                                                                                        
+                                                                                                      ╭─ Standards ─────────────────────────────────────────────────────────────────────────────────╮   
+                                                                                                      │                                                                                             │   
+                                                                                                      │  Interface                                                                                  │   
+                                                                                                      │  • OpenCLI 0.1 for the CLI description                                                      │   
+                                                                                                      │  • MCP 2025-11-25 over stdio                                                                │   
+                                                                                                      │  • Fixed exit codes (0 success)                                                             │   
+                                                                                                      │                                                                                             │   
+                                                                                                      │  Data                                                                                       │   
+                                                                                                      │  • settings.toml in plain text (TOML)                                                       │   
+                                                                                                      │  • credentials.json with AES-256-GCM                                                        │   
+                                                                                                      │  • master.key with mode 0600                                                                │   
+                                                                                                      │                                                                                             │   
+                                                                                                      ╰─────────────────────────────────────────────────────────────────────────────────────────────╯   
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+   Termfy v0.1.0  c copy link  ? help  q quit                                                                                                                                            ^K commands    

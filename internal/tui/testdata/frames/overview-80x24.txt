@@ -1,0 +1,24 @@
+   ▌ Termfy  v0.1.0  Test OS                                                    
+                                                                                
+   ╭─ Menu ─────────────────────────────────────────────────────────────────╮   
+   │ 1 ⌂ Overview   2 ⚙ Settings   3 ◈ Credentials   4 ≡ Docs   5 ℹ About   │   
+   ╰────────────────────────────────────────────────────────────────────────╯   
+                                                                                
+   ╭─ Environment ───────────────────╮    ╭─ State ─────────────────────────╮   
+   │                                 │    │                                 │   
+   │  Binary     termfy v0.1.0       │    │  Settings     • defaults        │   
+   │  Platform   linux-amd64         │    │  Vault        ✓ 1 credential    │   
+   │                                 │    │  Master key   file              │   
+   │                                 │    │                                 │   
+   │                                 │    │                                 │   
+   ╰─────────────────────────────────╯    ╰─────────────────────────────────╯   
+                                                                                
+   ╭─ Next steps ───────────────────────────────────────────────────────────╮   
+   │                                                                        │   
+   │  → termfy --help                     { "command": "termfy",            ┃   
+   │  → termfy credentials set <name>       "args": ["mcp"] }               │   
+   │  c copy MCP config  r reload                                           │   
+   │                                                                        │   
+   ╰────────────────────────────────────────────────────────────────────────╯   
+                                                                                
+   1 credential · defaults  r reload  ? help  q quit             ^K commands    

@@ -1,0 +1,16 @@
+ ▌ Termfy  v0.1.0  Test OS                                  
+ ╭─ Menu ─────────────────────────────────────────────────╮ 
+ │ 1 Overview  2 Settings  3 Credentials  4 Docs  5 About │ 
+ ╰────────────────────────────────────────────────────────╯ 
+ ╭─ cli ──────────────────────────────────────────────────╮ 
+ │ Convenções                                             ┃ 
+ │                                                        │ 
+ │ • termfy <command> [subcommand] [arguments]            │ 
+ │   [options].                                           │ 
+ │ • Options aceitam --key value e --key=value. Não há    │ 
+ │   agrupamento de flags curtas (-abc).                  │ 
+ │ • -- encerra a leitura de options; o que vem depois    │ 
+ │   é argument.                                          │ 
+ │ • Options globais valem em qualquer posição, antes     │ 
+ ╰────────────────────────────────────────────────────────╯ 
+ docs: cli  ? help  q quit                     ^K commands  

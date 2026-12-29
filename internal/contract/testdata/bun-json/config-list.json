@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "command": "termfy config list",
+  "data": {
+    "file": "/tmp/termfy-bun-ref/settings.toml",
+    "exists": false,
+    "values": {
+      "output.colors": true,
+      "output.format": "text",
+      "server.allowed_origins": "",
+      "server.host": "127.0.0.1",
+      "server.port": 48190,
+      "server.public_url": "",
+      "server.trust_proxy": false,
+      "telemetry.enabled": false,
+      "tui.icons": "auto",
+      "tui.initialTab": "overview",
+      "tui.motion": true,
+      "tui.mouse": true,
+      "tui.theme": "terminal"
+    }
+  }
+}

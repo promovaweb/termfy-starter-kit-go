@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "command": "termfy config set",
+  "data": {
+    "key": "output.colors",
+    "value": false,
+    "file": "/tmp/termfy-bun-ref/settings.toml",
+    "unknownKey": false
+  }
+}

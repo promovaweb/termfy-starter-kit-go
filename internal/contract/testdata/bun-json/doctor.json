@@ -1,0 +1,54 @@
+{
+  "ok": true,
+  "command": "termfy doctor",
+  "data": {
+    "checks": [
+      {
+        "name": "bun",
+        "status": "ok",
+        "detail": "1.4.5; minimum 1.4.4"
+      },
+      {
+        "name": "stdin",
+        "status": "ok",
+        "detail": "TTY available"
+      },
+      {
+        "name": "stdout",
+        "status": "warn",
+        "detail": "Not a TTY"
+      },
+      {
+        "name": "directory",
+        "status": "ok",
+        "detail": "Directory exists; mode 0700"
+      },
+      {
+        "name": "settings",
+        "status": "ok",
+        "detail": "Readable TOML document"
+      },
+      {
+        "name": "master-key",
+        "status": "ok",
+        "detail": "file"
+      },
+      {
+        "name": "credentials",
+        "status": "warn",
+        "detail": "Not created"
+      },
+      {
+        "name": "binary",
+        "status": "ok",
+        "detail": "termfy 1.1.3"
+      },
+      {
+        "name": "platform",
+        "status": "ok",
+        "detail": "linux-x64"
+      }
+    ],
+    "ok": true
+  }
+}

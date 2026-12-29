@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "command": "termfy config unset",
+  "data": {
+    "key": "output.colors",
+    "removed": true
+  }
+}

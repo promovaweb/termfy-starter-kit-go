@@ -1,0 +1,24 @@
+   ▌ Termfy  v0.1.0  Test OS                                                    
+                                                                                
+   ╭─ Menu ─────────────────────────────────────────────────────────────────╮   
+   │ 1 ⌂ Overview   2 ⚙ Settings   3 ◈ Credentials   4 ≡ Docs   5 ℹ About   │   
+   ╰────────────────────────────────────────────────────────────────────────╯   
+                                                                                
+   ╭─ Topics ─────────╮    ╭─ cli ──────────────────────────────────────────╮   
+   │                  │    │                                                │   
+   │  › cli           │    │  Convenções                                    ┃   
+   │    tui           │    │                                                │   
+   │    mcp           │    │  • termfy <command> [subcommand]               │   
+   │    config        │    │    [arguments] [options].                      │   
+   │    exit-codes    │    │  • Options aceitam --key value e --            │   
+   │    reference     │    │    key=value. Não há agrupamento de flags      │   
+   │                  │    │    curtas (-abc).                              │   
+   ╰──────────────────╯    │  • -- encerra a leitura de options; o que      │   
+                           │    vem depois é argument.                      │   
+                           │  • Options globais valem em qualquer           │   
+                           │    posição, antes ou depois do command.        │   
+                           │  • Sem argumentos, em terminal interativo,     │   
+                           │                                                │   
+                           ╰────────────────────────────────────────────────╯   
+                                                                                
+   docs: cli  t choose topic  ? help  q quit                     ^K commands    

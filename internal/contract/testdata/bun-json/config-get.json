@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "command": "termfy config get",
+  "data": {
+    "key": "output.format",
+    "value": "text"
+  }
+}

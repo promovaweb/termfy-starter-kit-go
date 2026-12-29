@@ -1,0 +1,892 @@
+{
+  "$schema": "https://opencli.org/draft.json",
+  "opencli": "0.1",
+  "info": {
+    "title": "Termfy",
+    "version": "0.1.0",
+    "summary": "CLI, TUI and MCP server skeleton in Go, with the Termfy framework skills installed.",
+    "description": "CLI, TUI and MCP server skeleton in Go, with the Termfy framework skills installed. Without arguments it opens the TUI; \"termfy mcp\" starts the MCP server over stdio; any other command runs as a CLI with text or --json output.",
+    "contact": {
+      "name": "Promovaweb",
+      "url": "https://promovaweb.com"
+    },
+    "license": {
+      "name": "MIT"
+    }
+  },
+  "conventions": {
+    "groupOptions": false,
+    "optionSeparator": " "
+  },
+  "command": {
+    "name": "termfy",
+    "description": "CLI, TUI and MCP server skeleton in Go, with the Termfy framework skills installed.",
+    "options": [
+      {
+        "name": "--help",
+        "aliases": [
+          "-h"
+        ],
+        "description": "Show help for the current command and exit with code 0.",
+        "recursive": true
+      },
+      {
+        "name": "--version",
+        "aliases": [
+          "-V"
+        ],
+        "description": "Print the version and exit with code 0.",
+        "recursive": true
+      },
+      {
+        "name": "--json",
+        "description": "Return JSON output with the envelope { ok, command, data } or { ok, command, error }. Errors are JSON too.",
+        "recursive": true
+      },
+      {
+        "name": "--skill",
+        "description": "Print the full documentation embedded in the binary, written for AI agents. With a topic, print only that section.",
+        "recursive": true,
+        "arguments": [
+          {
+            "name": "topic",
+            "required": false,
+            "arity": {
+              "minimum": 0,
+              "maximum": 1
+            },
+            "acceptedValues": [
+              "cli",
+              "tui",
+              "mcp",
+              "config",
+              "exit-codes",
+              "reference"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "--opencli",
+        "description": "Print the OpenCLI description (JSON) of the whole command tree.",
+        "recursive": true
+      },
+      {
+        "name": "--no-color",
+        "description": "Disable ANSI colors in text output. Same as NO_COLOR=1.",
+        "recursive": true
+      }
+    ],
+    "commands": [
+      {
+        "name": "tui",
+        "description": "Open the terminal interface. Requires a TTY.",
+        "options": [
+          {
+            "name": "--tab",
+            "description": "Initial tab. Overrides tui.initialTab from settings.toml.",
+            "arguments": [
+              {
+                "name": "tab",
+                "required": true,
+                "arity": {
+                  "minimum": 1,
+                  "maximum": 1
+                },
+                "acceptedValues": [
+                  "overview",
+                  "settings",
+                  "credentials",
+                  "docs",
+                  "about"
+                ]
+              }
+            ]
+          }
+        ],
+        "exitCodes": [
+          {
+            "code": 0,
+            "description": "SUCCESS: Operation completed."
+          },
+          {
+            "code": 1,
+            "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+          },
+          {
+            "code": 2,
+            "description": "USAGE: Invalid arguments, options or subcommand."
+          },
+          {
+            "code": 8,
+            "description": "NO_TTY: The TUI requires an interactive terminal (TTY)."
+          },
+          {
+            "code": 130,
+            "description": "INTERRUPTED: Input cancelled or process interrupted."
+          }
+        ],
+        "examples": [
+          "termfy",
+          "termfy tui --tab about"
+        ],
+        "interactive": true
+      },
+      {
+        "name": "about",
+        "description": "Show version, executable, runtime, platform and credits.",
+        "exitCodes": [
+          {
+            "code": 0,
+            "description": "SUCCESS: Operation completed."
+          },
+          {
+            "code": 1,
+            "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+          },
+          {
+            "code": 2,
+            "description": "USAGE: Invalid arguments, options or subcommand."
+          }
+        ],
+        "examples": [
+          "termfy about",
+          "termfy about --json"
+        ]
+      },
+      {
+        "name": "config",
+        "description": "Read and write preferences in ~/.termfy/settings.toml.",
+        "commands": [
+          {
+            "name": "list",
+            "aliases": [
+              "ls"
+            ],
+            "description": "List every key with its effective value (file merged with defaults).",
+            "exitCodes": [
+              {
+                "code": 0,
+                "description": "SUCCESS: Operation completed."
+              },
+              {
+                "code": 1,
+                "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+              },
+              {
+                "code": 2,
+                "description": "USAGE: Invalid arguments, options or subcommand."
+              },
+              {
+                "code": 3,
+                "description": "CONFIG: settings.toml missing, invalid or unknown key."
+              },
+              {
+                "code": 6,
+                "description": "NOT_FOUND: Requested resource does not exist."
+              },
+              {
+                "code": 7,
+                "description": "PERMISSION: Permission denied on the file system."
+              }
+            ],
+            "examples": [
+              "termfy config list",
+              "termfy config list --json"
+            ]
+          },
+          {
+            "name": "get",
+            "description": "Show the value of a key.",
+            "arguments": [
+              {
+                "name": "key",
+                "description": "Key in dot notation, e.g. output.format.",
+                "required": true
+              }
+            ],
+            "exitCodes": [
+              {
+                "code": 0,
+                "description": "SUCCESS: Operation completed."
+              },
+              {
+                "code": 1,
+                "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+              },
+              {
+                "code": 2,
+                "description": "USAGE: Invalid arguments, options or subcommand."
+              },
+              {
+                "code": 3,
+                "description": "CONFIG: settings.toml missing, invalid or unknown key."
+              },
+              {
+                "code": 6,
+                "description": "NOT_FOUND: Requested resource does not exist."
+              },
+              {
+                "code": 7,
+                "description": "PERMISSION: Permission denied on the file system."
+              }
+            ],
+            "examples": [
+              "termfy config get tui.initialTab"
+            ]
+          },
+          {
+            "name": "set",
+            "description": "Write a value to settings.toml, converting the type according to the schema.",
+            "arguments": [
+              {
+                "name": "key",
+                "description": "Key in dot notation.",
+                "required": true
+              },
+              {
+                "name": "value",
+                "description": "Value as text. Booleans accept true/false, yes/no, 1/0, on/off.",
+                "required": true
+              }
+            ],
+            "exitCodes": [
+              {
+                "code": 0,
+                "description": "SUCCESS: Operation completed."
+              },
+              {
+                "code": 1,
+                "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+              },
+              {
+                "code": 2,
+                "description": "USAGE: Invalid arguments, options or subcommand."
+              },
+              {
+                "code": 3,
+                "description": "CONFIG: settings.toml missing, invalid or unknown key."
+              },
+              {
+                "code": 6,
+                "description": "NOT_FOUND: Requested resource does not exist."
+              },
+              {
+                "code": 7,
+                "description": "PERMISSION: Permission denied on the file system."
+              }
+            ],
+            "examples": [
+              "termfy config set output.format json",
+              "termfy config set output.colors false"
+            ]
+          },
+          {
+            "name": "unset",
+            "aliases": [
+              "rm"
+            ],
+            "description": "Remove a key from the file. The key falls back to its default, if any.",
+            "arguments": [
+              {
+                "name": "key",
+                "description": "Key in dot notation.",
+                "required": true
+              }
+            ],
+            "exitCodes": [
+              {
+                "code": 0,
+                "description": "SUCCESS: Operation completed."
+              },
+              {
+                "code": 1,
+                "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+              },
+              {
+                "code": 2,
+                "description": "USAGE: Invalid arguments, options or subcommand."
+              },
+              {
+                "code": 3,
+                "description": "CONFIG: settings.toml missing, invalid or unknown key."
+              },
+              {
+                "code": 6,
+                "description": "NOT_FOUND: Requested resource does not exist."
+              },
+              {
+                "code": 7,
+                "description": "PERMISSION: Permission denied on the file system."
+              }
+            ],
+            "examples": [
+              "termfy config unset telemetry.enabled"
+            ]
+          },
+          {
+            "name": "path",
+            "description": "Print the data directory and file paths.",
+            "exitCodes": [
+              {
+                "code": 0,
+                "description": "SUCCESS: Operation completed."
+              },
+              {
+                "code": 1,
+                "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+              },
+              {
+                "code": 2,
+                "description": "USAGE: Invalid arguments, options or subcommand."
+              }
+            ],
+            "examples": [
+              "termfy config path"
+            ]
+          },
+          {
+            "name": "schema",
+            "description": "List the known keys with type, default and description.",
+            "exitCodes": [
+              {
+                "code": 0,
+                "description": "SUCCESS: Operation completed."
+              },
+              {
+                "code": 1,
+                "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+              },
+              {
+                "code": 2,
+                "description": "USAGE: Invalid arguments, options or subcommand."
+              }
+            ],
+            "examples": [
+              "termfy config schema --json"
+            ]
+          }
+        ],
+        "exitCodes": [
+          {
+            "code": 0,
+            "description": "SUCCESS: Operation completed."
+          },
+          {
+            "code": 1,
+            "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+          },
+          {
+            "code": 2,
+            "description": "USAGE: Invalid arguments, options or subcommand."
+          },
+          {
+            "code": 3,
+            "description": "CONFIG: settings.toml missing, invalid or unknown key."
+          },
+          {
+            "code": 6,
+            "description": "NOT_FOUND: Requested resource does not exist."
+          },
+          {
+            "code": 7,
+            "description": "PERMISSION: Permission denied on the file system."
+          }
+        ]
+      },
+      {
+        "name": "credentials",
+        "aliases": [
+          "cred"
+        ],
+        "description": "Store encrypted secrets (AES-256-GCM) in ~/.termfy/credentials.json.",
+        "commands": [
+          {
+            "name": "set",
+            "description": "Save or replace a credential. The value is read without echo or from stdin.",
+            "arguments": [
+              {
+                "name": "name",
+                "description": "Credential identifier: lower-case letters, digits, dot, hyphen and underscore (e.g. openai.api_key).",
+                "required": true
+              }
+            ],
+            "options": [
+              {
+                "name": "--stdin",
+                "description": "Force reading the value from the first stdin line, even on an interactive terminal."
+              }
+            ],
+            "exitCodes": [
+              {
+                "code": 0,
+                "description": "SUCCESS: Operation completed."
+              },
+              {
+                "code": 1,
+                "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+              },
+              {
+                "code": 2,
+                "description": "USAGE: Invalid arguments, options or subcommand."
+              },
+              {
+                "code": 4,
+                "description": "CREDENTIALS: credentials.json unreadable, master key missing or credential not found."
+              },
+              {
+                "code": 7,
+                "description": "PERMISSION: Permission denied on the file system."
+              },
+              {
+                "code": 130,
+                "description": "INTERRUPTED: Input cancelled or process interrupted."
+              }
+            ],
+            "examples": [
+              "termfy credentials set openai.api_key",
+              "printf '%s' \"$TOKEN\" | termfy credentials set github.token --stdin"
+            ],
+            "interactive": true
+          },
+          {
+            "name": "get",
+            "description": "Show a masked credential. Use --reveal for the full value.",
+            "arguments": [
+              {
+                "name": "name",
+                "description": "Credential identifier.",
+                "required": true
+              }
+            ],
+            "options": [
+              {
+                "name": "--reveal",
+                "description": "Print the value in clear. In --json the field becomes `value`."
+              }
+            ],
+            "exitCodes": [
+              {
+                "code": 0,
+                "description": "SUCCESS: Operation completed."
+              },
+              {
+                "code": 1,
+                "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+              },
+              {
+                "code": 2,
+                "description": "USAGE: Invalid arguments, options or subcommand."
+              },
+              {
+                "code": 4,
+                "description": "CREDENTIALS: credentials.json unreadable, master key missing or credential not found."
+              },
+              {
+                "code": 7,
+                "description": "PERMISSION: Permission denied on the file system."
+              },
+              {
+                "code": 130,
+                "description": "INTERRUPTED: Input cancelled or process interrupted."
+              }
+            ],
+            "examples": [
+              "termfy credentials get openai.api_key",
+              "termfy credentials get openai.api_key --reveal"
+            ]
+          },
+          {
+            "name": "list",
+            "aliases": [
+              "ls"
+            ],
+            "description": "List saved names. Never shows values.",
+            "exitCodes": [
+              {
+                "code": 0,
+                "description": "SUCCESS: Operation completed."
+              },
+              {
+                "code": 1,
+                "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+              },
+              {
+                "code": 2,
+                "description": "USAGE: Invalid arguments, options or subcommand."
+              },
+              {
+                "code": 4,
+                "description": "CREDENTIALS: credentials.json unreadable, master key missing or credential not found."
+              },
+              {
+                "code": 7,
+                "description": "PERMISSION: Permission denied on the file system."
+              },
+              {
+                "code": 130,
+                "description": "INTERRUPTED: Input cancelled or process interrupted."
+              }
+            ],
+            "examples": [
+              "termfy credentials list --json"
+            ]
+          },
+          {
+            "name": "remove",
+            "aliases": [
+              "rm"
+            ],
+            "description": "Remove a credential from the vault.",
+            "arguments": [
+              {
+                "name": "name",
+                "description": "Credential identifier.",
+                "required": true
+              }
+            ],
+            "exitCodes": [
+              {
+                "code": 0,
+                "description": "SUCCESS: Operation completed."
+              },
+              {
+                "code": 1,
+                "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+              },
+              {
+                "code": 2,
+                "description": "USAGE: Invalid arguments, options or subcommand."
+              },
+              {
+                "code": 4,
+                "description": "CREDENTIALS: credentials.json unreadable, master key missing or credential not found."
+              },
+              {
+                "code": 7,
+                "description": "PERMISSION: Permission denied on the file system."
+              },
+              {
+                "code": 130,
+                "description": "INTERRUPTED: Input cancelled or process interrupted."
+              }
+            ],
+            "examples": [
+              "termfy credentials remove github.token"
+            ]
+          },
+          {
+            "name": "status",
+            "description": "Show file, master key source and number of credentials.",
+            "exitCodes": [
+              {
+                "code": 0,
+                "description": "SUCCESS: Operation completed."
+              },
+              {
+                "code": 1,
+                "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+              },
+              {
+                "code": 2,
+                "description": "USAGE: Invalid arguments, options or subcommand."
+              }
+            ],
+            "examples": [
+              "termfy credentials status"
+            ]
+          },
+          {
+            "name": "clear",
+            "description": "Delete credentials.json entirely. Keeps master.key. Asks for confirmation on a terminal.",
+            "options": [
+              {
+                "name": "--yes",
+                "aliases": [
+                  "-y"
+                ],
+                "description": "Skip the confirmation."
+              }
+            ],
+            "exitCodes": [
+              {
+                "code": 0,
+                "description": "SUCCESS: Operation completed."
+              },
+              {
+                "code": 1,
+                "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+              },
+              {
+                "code": 2,
+                "description": "USAGE: Invalid arguments, options or subcommand."
+              },
+              {
+                "code": 4,
+                "description": "CREDENTIALS: credentials.json unreadable, master key missing or credential not found."
+              },
+              {
+                "code": 7,
+                "description": "PERMISSION: Permission denied on the file system."
+              },
+              {
+                "code": 130,
+                "description": "INTERRUPTED: Input cancelled or process interrupted."
+              }
+            ],
+            "examples": [
+              "termfy credentials clear --yes"
+            ],
+            "interactive": true
+          },
+          {
+            "name": "rotate-key",
+            "description": "Re-encrypt the existing vault with a new master key and write master.key with mode 0600.",
+            "options": [
+              {
+                "name": "--from-env",
+                "description": "Use TERMFY_MASTER_KEY (64 hex characters) as the new key; read the current key from master.key."
+              }
+            ],
+            "exitCodes": [
+              {
+                "code": 0,
+                "description": "SUCCESS: Operation completed."
+              },
+              {
+                "code": 1,
+                "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+              },
+              {
+                "code": 2,
+                "description": "USAGE: Invalid arguments, options or subcommand."
+              },
+              {
+                "code": 4,
+                "description": "CREDENTIALS: credentials.json unreadable, master key missing or credential not found."
+              },
+              {
+                "code": 7,
+                "description": "PERMISSION: Permission denied on the file system."
+              },
+              {
+                "code": 130,
+                "description": "INTERRUPTED: Input cancelled or process interrupted."
+              }
+            ]
+          }
+        ],
+        "exitCodes": [
+          {
+            "code": 0,
+            "description": "SUCCESS: Operation completed."
+          },
+          {
+            "code": 1,
+            "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+          },
+          {
+            "code": 2,
+            "description": "USAGE: Invalid arguments, options or subcommand."
+          },
+          {
+            "code": 4,
+            "description": "CREDENTIALS: credentials.json unreadable, master key missing or credential not found."
+          },
+          {
+            "code": 7,
+            "description": "PERMISSION: Permission denied on the file system."
+          },
+          {
+            "code": 130,
+            "description": "INTERRUPTED: Input cancelled or process interrupted."
+          }
+        ]
+      },
+      {
+        "name": "mcp",
+        "description": "Start the MCP server (stdio) with tools, resources and prompts for agents.",
+        "options": [
+          {
+            "name": "--list",
+            "description": "Instead of starting the server, list registered tools, resources and prompts and exit."
+          }
+        ],
+        "exitCodes": [
+          {
+            "code": 0,
+            "description": "SUCCESS: Operation completed."
+          },
+          {
+            "code": 1,
+            "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+          },
+          {
+            "code": 2,
+            "description": "USAGE: Invalid arguments, options or subcommand."
+          },
+          {
+            "code": 9,
+            "description": "MCP: The MCP server failed to start or lost the stdio transport."
+          }
+        ],
+        "examples": [
+          "termfy mcp",
+          "termfy mcp --list --json"
+        ]
+      },
+      {
+        "name": "skill",
+        "description": "Print the embedded documentation, whole or by topic. Same effect as --skill.",
+        "arguments": [
+          {
+            "name": "topic",
+            "description": "Desired section. Without it, prints everything.",
+            "required": false,
+            "acceptedValues": [
+              "cli",
+              "tui",
+              "mcp",
+              "config",
+              "exit-codes",
+              "reference"
+            ]
+          }
+        ],
+        "exitCodes": [
+          {
+            "code": 0,
+            "description": "SUCCESS: Operation completed."
+          },
+          {
+            "code": 1,
+            "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+          },
+          {
+            "code": 2,
+            "description": "USAGE: Invalid arguments, options or subcommand."
+          }
+        ],
+        "examples": [
+          "termfy skill",
+          "termfy skill mcp",
+          "termfy --skill cli"
+        ]
+      },
+      {
+        "name": "doctor",
+        "description": "Check runtime, terminal, settings, key source and vault readability without changing files.",
+        "exitCodes": [
+          {
+            "code": 0,
+            "description": "SUCCESS: Operation completed."
+          },
+          {
+            "code": 1,
+            "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+          },
+          {
+            "code": 2,
+            "description": "USAGE: Invalid arguments, options or subcommand."
+          },
+          {
+            "code": 3,
+            "description": "CONFIG: settings.toml missing, invalid or unknown key."
+          }
+        ]
+      },
+      {
+        "name": "completion",
+        "description": "Print a registry-generated completion script for bash, zsh or fish.",
+        "arguments": [
+          {
+            "name": "shell",
+            "description": "Shell to generate completion for: bash, zsh or fish.",
+            "required": true,
+            "acceptedValues": [
+              "bash",
+              "zsh",
+              "fish"
+            ]
+          }
+        ],
+        "exitCodes": [
+          {
+            "code": 0,
+            "description": "SUCCESS: Operation completed."
+          },
+          {
+            "code": 1,
+            "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+          },
+          {
+            "code": 2,
+            "description": "USAGE: Invalid arguments, options or subcommand."
+          }
+        ]
+      }
+    ],
+    "exitCodes": [
+      {
+        "code": 0,
+        "description": "SUCCESS: Operation completed."
+      },
+      {
+        "code": 1,
+        "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+      },
+      {
+        "code": 2,
+        "description": "USAGE: Invalid arguments, options or subcommand."
+      },
+      {
+        "code": 3,
+        "description": "CONFIG: settings.toml missing, invalid or unknown key."
+      },
+      {
+        "code": 4,
+        "description": "CREDENTIALS: credentials.json unreadable, master key missing or credential not found."
+      },
+      {
+        "code": 5,
+        "description": "NETWORK_OR_API: Network failure or unexpected API response."
+      },
+      {
+        "code": 6,
+        "description": "NOT_FOUND: Requested resource does not exist."
+      },
+      {
+        "code": 7,
+        "description": "PERMISSION: Permission denied on the file system."
+      },
+      {
+        "code": 8,
+        "description": "NO_TTY: The TUI requires an interactive terminal (TTY)."
+      },
+      {
+        "code": 9,
+        "description": "MCP: The MCP server failed to start or lost the stdio transport."
+      },
+      {
+        "code": 10,
+        "description": "SERVER: The web server failed to start (port in use, invalid host or public URL)."
+      },
+      {
+        "code": 11,
+        "description": "AUTH: Authentication or authorization failed, or the server still needs its first user."
+      },
+      {
+        "code": 130,
+        "description": "INTERRUPTED: Input cancelled or process interrupted."
+      }
+    ],
+    "examples": [
+      "termfy",
+      "termfy about --json",
+      "termfy config set output.format json",
+      "termfy credentials set openai.api_key",
+      "termfy mcp",
+      "termfy --skill"
+    ]
+  }
+}

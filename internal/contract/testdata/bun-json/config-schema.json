@@ -1,0 +1,108 @@
+{
+  "ok": true,
+  "command": "termfy config schema",
+  "data": {
+    "keys": [
+      {
+        "key": "output.format",
+        "type": "enum",
+        "default": "text",
+        "values": [
+          "text",
+          "json"
+        ],
+        "description": "Default CLI output format when --json is not given."
+      },
+      {
+        "key": "output.colors",
+        "type": "boolean",
+        "default": true,
+        "description": "Use ANSI colors in text output. NO_COLOR=1 always disables them."
+      },
+      {
+        "key": "tui.initialTab",
+        "type": "enum",
+        "default": "overview",
+        "values": [
+          "overview",
+          "settings",
+          "credentials",
+          "docs",
+          "about",
+          "server",
+          "access"
+        ],
+        "description": "Tab opened when the TUI starts."
+      },
+      {
+        "key": "tui.theme",
+        "type": "enum",
+        "default": "terminal",
+        "values": [
+          "terminal"
+        ],
+        "description": "TUI colors always inherit the terminal palette."
+      },
+      {
+        "key": "tui.icons",
+        "type": "enum",
+        "default": "auto",
+        "values": [
+          "auto",
+          "nerd",
+          "unicode",
+          "ascii"
+        ],
+        "description": "TUI icon set. `auto` (default) uses Nerd Font glyphs on Ghostty, Kitty, WezTerm and Omarchy, plain characters on the Linux console and Unicode symbols elsewhere."
+      },
+      {
+        "key": "tui.motion",
+        "type": "boolean",
+        "default": true,
+        "description": "Short TUI animations (dialogs and toasts sliding in). Turn off for a static interface."
+      },
+      {
+        "key": "tui.mouse",
+        "type": "boolean",
+        "default": true,
+        "description": "Mouse support in the TUI: click tabs, key bar items, help rows and list rows; wheel scrolls. Turn off to let the terminal select text."
+      },
+      {
+        "key": "server.host",
+        "type": "string",
+        "default": "127.0.0.1",
+        "description": "Address the web server listens on. Use 0.0.0.0 to reach it from the network or the tailnet."
+      },
+      {
+        "key": "server.port",
+        "type": "number",
+        "default": 48190,
+        "description": "Port of the web server. The default is derived from the binary name (40000-49999)."
+      },
+      {
+        "key": "server.public_url",
+        "type": "string",
+        "default": "",
+        "description": "Public base URL (https) used in OAuth metadata and connection instructions. Empty means http://<host>:<port>."
+      },
+      {
+        "key": "server.allowed_origins",
+        "type": "string",
+        "default": "",
+        "description": "Comma-separated extra origins allowed by CORS on /mcp and /.well-known. The public URL is always allowed."
+      },
+      {
+        "key": "server.trust_proxy",
+        "type": "boolean",
+        "default": false,
+        "description": "Trust X-Forwarded-For and X-Forwarded-Proto from a reverse proxy or tunnel in front of the server."
+      },
+      {
+        "key": "telemetry.enabled",
+        "type": "boolean",
+        "default": false,
+        "description": "Reserved for derived projects. The skeleton sends nothing."
+      }
+    ]
+  }
+}

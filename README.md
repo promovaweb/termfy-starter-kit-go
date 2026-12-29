@@ -1,0 +1,256 @@
+# Termfy Starter Kit
+
+<!-- template-only:start -->
+
+<p align="center">
+  <a href="https://promovaweb.com/termfy/">
+    <picture>
+      <source type="image/svg+xml" srcset="brand/logo/icon.svg">
+      <img alt="Termfy Starter Kit" src="brand/logo/icon.png" width="112" height="112">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://promovaweb.com/discord"><img alt="Discord: obter ajuda e conversar com a Comunidade" src="https://img.shields.io/badge/Discord-Obter%20ajuda%20e%20conversar%20com%20a%20Comunidade-5865F2?style=for-the-badge&logo=discord&logoColor=white"></a>
+</p>
+
+<p align="center">
+  <a href="https://promovaweb.com/termfy/">Portal do Termfy</a> ·
+  <a href="https://promovaweb.com/docs/termfy/">Documentação</a> ·
+  <a href="https://promovaweb.com/harness/">Harness</a> ·
+  <a href="https://promovaweb.com/ferramentas/">Ferramentas</a> ·
+  <a href="https://promovaweb.com/discord">Discord</a> ·
+  <a href="https://promovaweb.com/planos?utm_source=github&utm_medium=readme&utm_campaign=termfy-starter-kit-go">Planos da Promovaweb</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
+
+<p align="center">Um projeto da <a href="https://promovaweb.com">Promovaweb</a></p>
+
+<!-- markdownlint-disable MD033 -->
+<p align="center">
+  <a href="https://cart.staycloud.com/aff?aff=343&to=vps-cloud&utm_source=afiliado&utm_campaign=promovaweb" rel="sponsored noopener"><img alt="StayCloud, patrocinadora do Termfy: feche o notebook, seus agentes continuam no servidor. VPS em São Paulo, com acesso root e disco NVMe." src="brand/sponsors/staycloud.png" width="840"></a>
+  <br>
+  <sub>Patrocínio da StayCloud. O link é de afiliado: a Promovaweb recebe comissão pelas contratações.</sub>
+</p>
+<!-- markdownlint-enable MD033 -->
+
+Esqueleto de binário em [Go](https://go.dev) para construir ferramentas de
+terminal com três modos no mesmo executável. É o template do GitHub do
+framework [Termfy](https://github.com/promovaweb/termfy), e já vem com as
+skills do framework instaladas em `.agents/skills/`.
+
+<!-- template-only:end -->
+
+| Modo | Entrada | Para quem |
+| --- | --- | --- |
+| TUI | `termfy` sem argumentos, em terminal interativo | pessoas |
+| CLI | `termfy <command> [options]`, saída em texto ou `--json` | pessoas, scripts e agentes |
+| MCP | `termfy mcp`, servidor Model Context Protocol via stdio | agentes de IA |
+
+Os três modos compartilham identidade, configuração (`~/.termfy/settings.toml`),
+cofre de credenciais cifrado (`~/.termfy/credentials.json`) e a tabela de
+exit codes. A TUI usa o [Bubble Tea](https://charm.land); o CLI publica sua
+interface no formato [OpenCLI](https://opencli.org); o MCP usa o
+[SDK oficial de Go](https://github.com/modelcontextprotocol/go-sdk).
+
+<!-- template-only:start -->
+
+A versão 0.1.0 não tem modo web: não há `serve`, servidor HTTP, MCP por HTTP
+nem OAuth. Quem precisa do modo web hoje usa o
+[kit em Bun](https://github.com/promovaweb/termfy-starter-kit-bun), que traz
+os quatro modos. O modo web do kit em Go fica para a versão seguinte.
+
+<!-- template-only:end -->
+
+Todo o código é em inglês: arquivos, identificadores, comentários, mensagens,
+commands, options, keys e campos do `--json`. A documentação é em português.
+
+<!-- template-only:start -->
+
+## Sobre o template
+
+Este repositório é um template do GitHub. Clique em **Use this template**,
+abra o clone no agente e peça: "Use termfy-init para fazer o setup deste
+projeto". Informe o nome do executável e o propósito da ferramenta. O agente
+conduz a configuração e as verificações pela skill.
+
+O guia completo está em [docs/customize-template.md](docs/customize-template.md).
+Para atualizar ou reparar as skills, use `termfy-init` no modo de
+manutenção. O guia do método e o ebook ficam no
+[framework](https://github.com/promovaweb/termfy).
+
+<!-- template-only:end -->
+
+## Requisitos
+
+Go 1.27 ou superior para compilar a partir do código. Os binários das
+releases não precisam de runtime: são executáveis únicos, sem CGO.
+
+## Instalação
+
+Baixe o binário da sua plataforma na página de releases, confira o
+`SHA256SUMS` e coloque o arquivo no `PATH`:
+
+```bash
+sha256sum -c SHA256SUMS
+install -m 0755 termfy-linux-x64 ~/.local/bin/termfy
+termfy --version
+```
+
+Os nomes seguem o padrão `termfy-<sistema>-<arquitetura>`: `linux` e
+`darwin` em `x64` e `arm64`, e `windows` em `x64`.
+
+## Primeiros passos
+
+```bash
+termfy about
+termfy credentials set openai.api_key
+termfy config list
+termfy doctor
+termfy
+```
+
+Sem argumentos em um terminal interativo, o binário abre a TUI com as abas
+Overview, Settings, Credentials, Docs e About.
+
+## Commands
+
+| Command | Função |
+| --- | --- |
+| `termfy` | abre a TUI com as abas Overview, Settings, Credentials, Docs e About |
+| `termfy tui [--tab overview\|settings\|credentials\|docs\|about]` | abre a TUI em uma aba |
+| `termfy about` | versão, executável, runtime, plataforma, links e créditos |
+| `termfy config list\|get\|set\|unset\|path\|schema` | preferências em `settings.toml` |
+| `termfy credentials set\|get\|list\|remove\|status\|clear\|rotate-key` | segredos cifrados em `credentials.json` |
+| `termfy mcp [--list]` | servidor MCP via stdio |
+| `termfy doctor` | diagnóstico de runtime, terminal e configuração |
+| `termfy completion bash\|zsh\|fish` | scripts de completion |
+| `termfy skill [topic]` | documentação embutida |
+
+Options globais: `--help`, `--version`, `--json`, `--skill [topic]`,
+`--opencli`, `--no-color`. Referência completa em [docs/cli.md](docs/cli.md).
+
+## Documentação embutida
+
+```bash
+termfy --skill            # tudo, em Markdown
+termfy --skill mcp        # uma seção: cli, tui, mcp, config, exit-codes, reference
+termfy --opencli          # descrição OpenCLI em JSON
+```
+
+A pasta [docs/](docs/README.md) entra no binário com `go:embed`. Um agente
+lê a documentação sem acesso ao repositório.
+
+## Saída para scripts
+
+Com `--json`, toda saída usa o envelope `{ ok, command, data }` ou
+`{ ok, command, error }`, inclusive nos erros.
+
+| Code | Name |
+| --- | --- |
+| 0 | `SUCCESS` |
+| 1 | `GENERIC_ERROR` |
+| 2 | `USAGE` |
+| 3 | `CONFIG` |
+| 4 | `CREDENTIALS` |
+| 5 | `NETWORK_OR_API` |
+| 6 | `NOT_FOUND` |
+| 7 | `PERMISSION` |
+| 8 | `NO_TTY` |
+| 9 | `MCP` |
+| 10 | `SERVER` |
+| 11 | `AUTH` |
+| 130 | `INTERRUPTED` |
+
+Detalhes em [docs/exit-codes.md](docs/exit-codes.md).
+
+## Configuração e credenciais
+
+```bash
+termfy config get tui.theme
+termfy credentials set openai.api_key
+printf '%s' "$TOKEN" | termfy credentials set github.token --stdin
+termfy credentials status
+```
+
+Os arquivos ficam em `~/.termfy/` com permissão 0600. As credenciais são
+cifradas com AES-256-GCM; a master key vem de `TERMFY_MASTER_KEY` ou de
+`~/.termfy/master.key`. Veja [docs/configuration.md](docs/configuration.md).
+
+## MCP
+
+```json
+{ "mcpServers": { "termfy": { "command": "termfy", "args": ["mcp"] } } }
+```
+
+Tools: `about`, `exit_codes`, `skill`, `config_list`, `config_get`,
+`credentials_status`, `doctor`. Resources: `termfy://about`,
+`termfy://exit-codes`, `termfy://skill`, `termfy://skill/{topic}`. Prompt:
+`operate`. Nenhuma tool devolve o valor de uma credencial.
+Configuração nos clientes em [docs/mcp.md](docs/mcp.md).
+
+## Links
+
+A lista `[[links]]` do `termfy.toml` (cada item com `label` e `url`, só
+`https`) aparece no `about` em texto, em `--json` e na tool MCP, e na aba
+About da TUI. O `init` herda a lista; `--no-links` grava a lista vazia.
+
+## Documentação
+
+- [docs/cli.md](docs/cli.md): commands e opções.
+- [docs/tui.md](docs/tui.md): abas, teclas, tema e telas.
+- [docs/mcp.md](docs/mcp.md): tools, resources e prompts.
+- [docs/configuration.md](docs/configuration.md): settings, cofre e variáveis.
+- [docs/customize-template.md](docs/customize-template.md): criar um binário.
+- [docs/release.md](docs/release.md): versão, tag e GitHub Release.
+- Manual do framework: <https://promovaweb.com/docs/termfy/>
+
+## Feito com
+
+| Projeto | Uso |
+| --- | --- |
+| [Termfy](https://github.com/promovaweb/termfy) | framework de CLI, TUI e MCP da Promovaweb |
+| [Go](https://go.dev) | linguagem, compilador e biblioteca padrão |
+| [Cobra](https://cobra.dev) | árvore de comandos |
+| [Bubble Tea](https://charm.land) | interface de terminal |
+| [MCP Go SDK](https://github.com/modelcontextprotocol/go-sdk) | servidor MCP via stdio |
+| [BurntSushi TOML](https://github.com/BurntSushi/toml) | leitura e escrita de TOML |
+| [modernc.org/sqlite](https://modernc.org/sqlite) | SQLite em Go puro, só nos stubs de banco |
+
+## Contribuir
+
+O desenvolvimento, os testes e o fluxo de release estão no
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
+<!-- template-only:start -->
+
+## Comunidade e suporte
+
+- **Discord:** [obter ajuda e conversar com a Comunidade](https://promovaweb.com/discord).
+- **Bugs e pedidos:** abra uma [issue](https://github.com/promovaweb/termfy-starter-kit-go/issues)
+  com a versão, o sistema operacional e o passo a passo para reproduzir.
+- **Novidades:** acompanhe o [CHANGELOG](CHANGELOG.md) e as
+  [releases](https://github.com/promovaweb/termfy-starter-kit-go/releases).
+
+## Promovaweb
+
+O Termfy Starter Kit é mantido pela [Promovaweb](https://promovaweb.com),
+comunidade de co-working digital onde profissionais aprendem a construir,
+automatizar e gerir negócios de tecnologia e IA com aulas ao vivo, Co-works
+e revisão de projetos reais.
+
+Quer usar o Termfy Starter Kit em projetos de verdade, com acompanhamento?
+Conheça os
+[planos da Promovaweb](https://promovaweb.com/planos?utm_source=github&utm_medium=readme&utm_campaign=termfy-starter-kit-go).
+
+## Licença
+
+Distribuído sob a [licença MIT](LICENSE), porque o starter kit é a base do
+binário de quem usa: a ferramenta que você cria a partir dele é sua e pode
+ter a licença que você escolher. O framework
+[Termfy](https://github.com/promovaweb/termfy), com as skills e o método,
+segue sob a GNU AGPL 3.0. A licença não concede o uso do nome e do logo do
+Termfy nem da marca Promovaweb.
+
+<!-- template-only:end -->

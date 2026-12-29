@@ -1,0 +1,32 @@
+   ▌ Termfy  v0.1.0  Test OS                                                                                            
+                                                                                                                        
+   ╭─ Menu ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮   
+   │ 1 ⌂ Overview   2 ⚙ Settings   3 ◈ Credentials   4 ≡ Docs   5 ℹ About                                           │   
+   ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯   
+                                                                                                                        
+   ╭─ Binary ────────────────────────────────────────────╮    ╭─ Credits ───────────────────────────────────────────╮   
+   │                                                     │    │                                                     │   
+   │  Termfy  v0.1.0                                     │    │  Go   https://go.dev                                ┃   
+   │  Executable   /usr/local/bin/termfy                 │    │  compiler, runtime and standard library             ┃   
+   │  Runtime      Go 1.27                               │    │                                                     ┃   
+   │  Platform     linux-amd64                           │    │  Cobra   https://cobra.dev                          ┃   
+   │  PID          4242                                  │    │  command-line interface tree                        ┃   
+   │  Data         /home/user/.termfy                    │    │                                                     │   
+   │                                                     │    │  Bubble Tea   https://charm.land                    │   
+   ╰─────────────────────────────────────────────────────╯    │  terminal user interface framework                  │   
+                                                              │                                                     │   
+   ╭─ Project ───────────────────────────────────────────╮    │  MCP Go SDK   https://modelcontextprotocol.io       │   
+   │                                                     │    │                                                     │   
+   │  Author       Promovaweb                            │    ╰─────────────────────────────────────────────────────╯   
+   │  License      MIT                                   │                                                              
+   │  Site         https://promovaweb.com                │    ╭─ Standards ─────────────────────────────────────────╮   
+   │  Repository   https://github.co…fy-starter-kit-go   │    │                                                     │   
+   │                                                     │    │  Interface                                          ┃   
+   │  c copy link                                        │    │  • OpenCLI 0.1 for the CLI description              │   
+   │                                                     │    │  • MCP 2025-11-25 over stdio                        │   
+   ╰─────────────────────────────────────────────────────╯    │  • Fixed exit codes (0 success)                     │   
+                                                              │                                                     │   
+                                                              ╰─────────────────────────────────────────────────────╯   
+                                                                                                                        
+                                                                                                                        
+   Termfy v0.1.0  c copy link  ? help  q quit                                                            ^K commands    

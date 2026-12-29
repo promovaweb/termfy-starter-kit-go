@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "command": "termfy config path",
+  "data": {
+    "base": "/tmp/termfy-bun-ref",
+    "settings": "/tmp/termfy-bun-ref/settings.toml",
+    "credentials": "/tmp/termfy-bun-ref/credentials.json",
+    "masterKey": "/tmp/termfy-bun-ref/master.key"
+  }
+}

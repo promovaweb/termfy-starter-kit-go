@@ -1,0 +1,23 @@
+# Language of this project. The Termfy skills read it to pick the right
+# guide: references/<stack>/guide.md.
+stack = "go"
+bin = "termfy"
+title = "Termfy"
+version = "0.1.0"
+description = "CLI, TUI and MCP server skeleton in Go, with the Termfy framework skills installed."
+author = "Promovaweb"
+site = "https://promovaweb.com"
+repository = "https://github.com/promovaweb/termfy-starter-kit-go"
+license = "MIT"
+
+[[links]]
+label = "Promovaweb"
+url = "https://promovaweb.com"
+
+[[links]]
+label = "Discord"
+url = "https://promovaweb.com/discord"
+
+[[links]]
+label = "WhatsApp"
+url = "https://promovaweb.com/whatsapp"

@@ -1,0 +1,13 @@
+{
+  "ok": false,
+  "command": "termfy",
+  "error": {
+    "code": 2,
+    "name": "USAGE",
+    "message": "Unknown option: --nothing. Use --help to see the options.",
+    "details": {
+      "option": "--nothing",
+      "command": "about"
+    }
+  }
+}

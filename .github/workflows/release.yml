@@ -1,0 +1,46 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  binarios:
+    name: Compilar binários e publicar a release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter código
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Configurar Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Validar projeto
+        run: make validate
+
+      - name: Extrair notas do changelog
+        run: |
+          versao="${GITHUB_REF_NAME#v}"
+          awk -v v="$versao" '
+            $0 ~ "^## \\[" v "\\]" { imprimir = 1; next }
+            /^## \[/ { if (imprimir) exit }
+            imprimir { print }
+          ' CHANGELOG.md > notas.md
+          test -s notas.md || echo "Release ${GITHUB_REF_NAME}." > notas.md
+
+      - name: Publicar GitHub Release com o GoReleaser
+        uses: goreleaser/goreleaser-action@v6
+        with:
+          distribution: goreleaser
+          version: v2.20.7
+          args: release --clean --release-notes notas.md
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

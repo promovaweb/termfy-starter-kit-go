@@ -1,0 +1,60 @@
+{
+  "ok": true,
+  "command": "termfy about",
+  "data": {
+    "bin": "termfy",
+    "title": "Termfy",
+    "version": "1.1.3",
+    "description": "CLI, TUI, MCP and web server skeleton in Bun, with the Termfy framework skills installed.",
+    "author": "Promovaweb",
+    "site": "https://promovaweb.com",
+    "repository": "https://github.com/promovaweb/termfy-starter-kit-bun",
+    "license": "MIT",
+    "executable": "/usr/local/bin/bun",
+    "runtime": "Bun 1.4.5",
+    "platform": "linux-x64",
+    "pid": 1477724,
+    "dataDir": "/tmp/termfy-bun-ref",
+    "links": [
+      {
+        "label": "Promovaweb",
+        "url": "https://promovaweb.com"
+      },
+      {
+        "label": "Discord",
+        "url": "https://promovaweb.com/discord"
+      },
+      {
+        "label": "WhatsApp",
+        "url": "https://promovaweb.com/whatsapp"
+      }
+    ],
+    "credits": [
+      {
+        "name": "Bun",
+        "role": "runtime, bundler and binary compiler",
+        "url": "https://bun.sh"
+      },
+      {
+        "name": "OpenTUI",
+        "role": "terminal user interface rendering",
+        "url": "https://opentui.com"
+      },
+      {
+        "name": "MCP TypeScript SDK",
+        "role": "Model Context Protocol server over stdio",
+        "url": "https://modelcontextprotocol.io"
+      },
+      {
+        "name": "OpenCLI",
+        "role": "standard description of the command-line interface",
+        "url": "https://opencli.org"
+      },
+      {
+        "name": "Zod",
+        "role": "schema validation for MCP tools",
+        "url": "https://zod.dev"
+      }
+    ]
+  }
+}

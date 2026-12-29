@@ -1,0 +1,118 @@
+# Contribuir com o Termfy Starter Kit (Go)
+
+Este arquivo é para quem desenvolve, revisa ou mantém o kit. Quem usa o
+binário começa pelo [README.md](README.md). O kit implementa em Go o
+contrato do framework [Termfy](https://github.com/promovaweb/termfy), em
+paridade com o
+[Termfy Starter Kit (Bun)](https://github.com/promovaweb/termfy-starter-kit-bun).
+
+## Antes de começar
+
+Converse antes de abrir um pull request grande no
+[Discord da Promovaweb](https://promovaweb.com/discord) ou nas issues do
+repositório. Mantenha uma issue por mudança.
+
+## Requisitos
+
+- Go 1.27 ou superior.
+- `make`, `git` e `npx` (só para instalar e atualizar as skills).
+- GoReleaser 2.20.7 para conferir a configuração de release.
+
+## Rodar em desenvolvimento
+
+```bash
+go run . --help
+go run . about --json
+go run . mcp --list
+go run .
+```
+
+O último comando abre a TUI e precisa de um terminal interativo.
+
+## Estrutura
+
+```text
+termfy.toml          identidade do binário: stack, bin, título, versão e links
+embed.go, main.go    entrada e arquivos embutidos
+internal/app/        manifesto, exit codes e erros
+internal/config/     paths, settings.toml, cofre e criptografia
+internal/cli/        registry, execução, help, OpenCLI e completion
+internal/cli/commands/ um arquivo por command
+internal/skill/      documentação embutida e referência gerada
+internal/mcpserver/  servidor MCP via stdio, tools, resources e prompts
+internal/tui/        shell, componentes, tema e ícones
+internal/tui/screens/ uma aba por arquivo
+template/            stubs de command, tool, screen e banco (build tag termfytemplate)
+tools/               init, checkdocs, checkskills, checkagents e checkopencli
+docs/                documentação embutida e opencli.json
+```
+
+A arquitetura está em [docs/architecture.md](docs/architecture.md).
+
+## Antes de concluir
+
+```bash
+make validate
+```
+
+O alvo `validate` encadeia formato (`gofmt`), `go vet`, testes, o teste dos
+stubs com a tag `termfytemplate`, as conferências de documentação, skills e
+agentes, a conferência do OpenCLI e o build. Quando o registry de commands
+mudar, rode `make opencli` antes e revise o diff de `docs/opencli.json`.
+
+Comandos úteis:
+
+```bash
+make test
+make test-template
+make docs-check
+make skills-check
+make agents-check
+make opencli
+make init ARGS="--name mycli --title MyCLI"
+```
+
+Os testes usam pastas temporárias e nunca tocam em `~/.termfy/`.
+
+## Skills
+
+As skills do framework ficam em `.agents/skills/termfy-*`, com links em
+`.claude/skills/`, registradas em `skills-lock.json`:
+
+```bash
+make skills-install
+make skills-update
+```
+
+A conferência `make skills-check` exige `stack = "go"` no `termfy.toml` e
+lê a compatibilidade em `references/go/guide.md` quando ele existe. Ela
+nunca instala skills.
+
+## Release
+
+O fluxo completo está em [docs/release.md](docs/release.md): versão no
+`termfy.toml`, entrada no `CHANGELOG.md`, tag `vX.Y.Z` e GitHub Release com
+os binários do GoReleaser e o `SHA256SUMS`.
+
+Confira a configuração antes de publicar:
+
+```bash
+goreleaser check
+goreleaser release --snapshot --clean
+```
+
+## Regras
+
+- Código, comentários e mensagens do binário em inglês. Documentação em
+  português do Brasil.
+- Todo arquivo e toda função exportada com comentário de documentação.
+- Sem dependência além das registradas na spec do kit. `CGO_ENABLED=0`
+  sempre.
+- Segredos nunca passam por argument, log, erro, `--json` sem `--reveal`,
+  tool MCP ou frame da TUI.
+- Use `command gofmt -l .` para conferir o formato. Em ambientes com alias
+  de `gofmt` que regrava arquivos, o `command` evita a reescrita.
+
+## Licença
+
+Contribuições entram sob a mesma [licença MIT](LICENSE) do projeto.

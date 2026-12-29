@@ -1,0 +1,24 @@
+   ▌ Termfy  v0.1.0  Test OS                                                    
+                                                                                
+   ╭─ Menu ─────────────────────────────────────────────────────────────────╮   
+   │ 1 ⌂ Overview   2 ⚙ Settings   3 ◈ Credentials   4 ≡ Docs   5 ℹ About   │   
+   ╰────────────────────────────────────────────────────────────────────────╯   
+                                                                                
+   ╭─ Binary ────────────────────────╮    ╭─ Credits ───────────────────────╮   
+   │                                 │    │                                 │   
+   │  Termfy  v0.1.0                 ┃    │  Go   https://go.dev            ┃   
+   │  Executable   /usr/lo…/termfy   │    │  compiler, runtime and          ┃   
+   │  Runtime      Go 1.27           │    │  standard library               ┃   
+   │                                 │    │  Cobra   https://cobra.dev      ┃   
+   ╰─────────────────────────────────╯    │  command-line interface tree    ┃   
+                                          │  Bubble Tea   https:/…rm.land   ┃   
+   ╭─ Project ───────────────────────╮    │  terminal user interface        ┃   
+   │                                 │    │  framework                      ┃   
+   │  Author       Promovaweb        ┃    │  MCP Go SDK   https:/…ocol.io   │   
+   │  License      MIT               │    │  Model Context Protocol         │   
+   │  c copy link                    │    │  server over stdio              │   
+   │                                 │    │  OpenCLI   https://o…ncli.org   │   
+   ╰─────────────────────────────────╯    │                                 │   
+                                          ╰─────────────────────────────────╯   
+                                                                                
+   Termfy v0.1.0  c copy link  ? help  q quit                    ^K commands    

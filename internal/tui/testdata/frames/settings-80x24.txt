@@ -1,0 +1,24 @@
+   ▌ Termfy  v0.1.0  Test OS                                                    
+                                                                                
+   ╭─ Menu ─────────────────────────────────────────────────────────────────╮   
+   │ 1 ⌂ Overview   2 ⚙ Settings   3 ◈ Credentials   4 ≡ Docs   5 ℹ About   │   
+   ╰────────────────────────────────────────────────────────────────────────╯   
+                                                                                
+   ╭─ Settings ────────────────────────────────╮    ╭─ Setting details ─────╮   
+   │                                           │    │                       │   
+   │    KEY                VALUE     DEFAULT   │    │  output.colors        │   
+   │  › output.colors      true      true      │    │                       │   
+   │    output.format      text      text      │    │  Use ANSI colors in   │   
+   │    telemetry.enabled  false     false     │    │  text output.         │   
+   │    tui.icons          auto      auto      │    │  NO_COLOR=1 always    │   
+   │    tui.initialTab     overview  overview  │    │  disables them.       │   
+   │    tui.motion         true      true      │    │  Type: boolean        │   
+   │    tui.mouse          true      true      │    │                       │   
+   │    tui.theme          terminal  terminal  │    │                       │   
+   │                                           │    │                       │   
+   │                                           │    │                       │   
+   ╰───────────────────────────────────────────╯    ╰───────────────────────╯   
+                                                                                
+                                                                                
+                                                                                
+   8 settings · output.colors  Enter/e edit  ? help  q quit      ^K commands    

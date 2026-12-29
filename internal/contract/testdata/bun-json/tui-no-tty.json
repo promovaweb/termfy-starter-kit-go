@@ -1,0 +1,9 @@
+{
+  "ok": false,
+  "command": "termfy tui",
+  "error": {
+    "code": 8,
+    "name": "NO_TTY",
+    "message": "The TUI needs an interactive terminal. Use \"termfy --help\" for the commands."
+  }
+}
