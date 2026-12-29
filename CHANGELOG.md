@@ -4,6 +4,35 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-29
+
+### Adicionado
+
+- Modo web: `serve` abre o painel no navegador, a API HTTP em `/api/v1` e o
+  MCP por Streamable HTTP em `/mcp`, na mesma porta. São as mesmas telas,
+  rotas e comandos do kit em Bun.
+- Login por usuário e senha, com código de setup no primeiro acesso, tokens de
+  API com permissões e validade, e OAuth 2.1 para conectar o ChatGPT e o
+  claude.ai.
+- Commands `server user`, `server token`, `server oauth`, `server status`,
+  `server connect` e `server reset-auth`, e a tool MCP `server_status`.
+- Abas Server e Access na TUI, para cuidar de usuários, senhas, tokens e
+  conexões com o servidor parado ou no ar.
+- API console no painel, para testar as rotas e as tools sem sair do app.
+- Settings `server.*`, com o endereço público editável pelo painel, pela TUI e
+  pelo `config set`.
+- O painel fica em `web/` e o build versionado é embutido no binário. Quem usa
+  o template compila só com o Go; `make web` regrava o painel com o Bun e
+  `make web-check` acusa um build atrasado.
+- `web/tests/browser.mjs` percorre o painel inteiro num navegador, do primeiro
+  acesso ao OAuth, em três larguras e nos dois temas.
+
+### Alterado
+
+- Na TUI, uma gravação sempre avisa a tela que a pediu, mesmo se a pessoa
+  trocar de aba no meio.
+- Os testes nunca usam a pasta de dados de quem os roda.
+
 ## [0.1.1] - 2026-12-29
 
 ### Corrigido

@@ -222,4 +222,4 @@ make build
 (cd web && bun install && node tests/browser.mjs)
 ```
 
-As capturas vão para `~/.cache/tmp/termfy-w3-capturas/`. Troque a pasta com a variável `W3_CAPTURES` e o binário com `TERMFY_BIN`.
+O roteiro lê o nome do projeto em `termfy.toml` e usa uma pasta de dados temporária. As capturas vão para uma pasta nova, informada no fim. Troque a pasta com a variável `WEB_CAPTURES` e o binário com `WEB_TEST_BIN`.

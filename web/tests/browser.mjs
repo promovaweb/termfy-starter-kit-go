@@ -13,25 +13,36 @@
  *   bun install           (inside web/, once)
  *   node tests/browser.mjs
  *
- * Environment: TERMFY_BIN (binary, default ../../dist/termfy) and
- * W3_CAPTURES (screenshot directory, default
- * ~/.cache/tmp/termfy-w3-capturas/). The server is stopped by PID at the
+ * The binary name, title and home variable come from termfy.toml, so a
+ * derived project never touches its real data folder.
+ *
+ * Environment: WEB_TEST_BIN (binary, default ../../dist/<bin>) and
+ * WEB_CAPTURES (screenshot directory, default a new temporary one). The server is stopped by PID at the
  * end; one browser runs at a time.
  */
 import { spawn } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync } from "node:fs";
-import { homedir, tmpdir } from "node:os";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const kitRoot = resolve(webRoot, "..");
-const bin = process.env.TERMFY_BIN ? resolve(process.env.TERMFY_BIN) : join(kitRoot, "dist", "termfy");
-const captures = process.env.W3_CAPTURES || join(homedir(), ".cache/tmp/termfy-w3-capturas");
+const manifest = readFileSync(join(kitRoot, "termfy.toml"), "utf8");
+const field = (name) => {
+  const found = new RegExp(`^${name}\\s*=\\s*"([^"]+)"`, "m").exec(manifest);
+  if (!found) throw new Error(`termfy.toml has no ${name}`);
+  return found[1];
+};
+const binName = field("bin");
+const title = field("title");
+const envPrefix = binName.toUpperCase().replace(/[^A-Z0-9]/g, "_");
+const bin = process.env.WEB_TEST_BIN ? resolve(process.env.WEB_TEST_BIN) : join(kitRoot, "dist", binName);
+const captures = process.env.WEB_CAPTURES || mkdtempSync(join(tmpdir(), `${binName}-captures-`));
 const USERNAME = "admin";
-const PASSWORD = "w3-browser-password";
+const PASSWORD = "browser-test-password";
 
 if (!existsSync(bin)) {
   console.error(`binary not found: ${bin}\nrun \`make build\` at the repository root first`);
@@ -50,14 +61,26 @@ async function assertNoOverflow(page, label) {
     const el = document.documentElement;
     return el.scrollWidth - window.innerWidth;
   });
+  // The page clips horizontal overflow, so cut content never widens it: look
+  // for elements past the right edge that no inner scroller can reveal.
+  const cut = await page.evaluate(() => {
+    const scrolls = (el) => {
+      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll|hidden/.test(getComputedStyle(p).overflowX)) return true;
+      return false;
+    };
+    return [...document.querySelectorAll("main *")].filter((el) => el.getClientRects().length && el.getBoundingClientRect().right > window.innerWidth + 1 && !scrolls(el)).slice(0, 3).map((el) => `${el.tagName.toLowerCase()}: ${(el.textContent ?? "").slice(0, 40)}`);
+  });
+  check(`no cut content at ${label}`, cut.length === 0, cut.join(" | "));
+  const squashed = await page.evaluate(() => [...document.querySelectorAll("main input, main select")].filter((el) => { const r = el.getBoundingClientRect(); return el.type !== "checkbox" && el.type !== "radio" && r.width > 60 && r.height > 0 && r.height < 24; }).map((el) => el.getAttribute("aria-label") || el.placeholder || el.name).slice(0, 3));
+  check(`no squashed control at ${label}`, squashed.length === 0, squashed.join(" | "));
   check(`no horizontal overflow at ${label}`, overflow <= 1, `scrollWidth-innerWidth=${overflow}`);
 }
 
 // ---------------------------------------------------------------- server
 
-const home = mkdtempSync(join(tmpdir(), "termfy-w3-"));
+const home = mkdtempSync(join(tmpdir(), `${binName}-browser-`));
 const server = spawn(bin, ["serve", "--host", "127.0.0.1", "--port", "0"], {
-  env: { ...process.env, TERMFY_HOME: home, TERMFY_MASTER_KEY: "" },
+  env: { ...process.env, [`${envPrefix}_HOME`]: home, [`${envPrefix}_MASTER_KEY`]: "" },
   stdio: ["ignore", "pipe", "pipe"],
 });
 let serverLog = "";
@@ -119,7 +142,7 @@ try {
   await page.getByRole("button", { name: "Skip" }).click();
   await page.getByRole("heading", { name: "Overview" }).waitFor();
   check("setup creates the user and opens the overview", true);
-  check("document title comes from /api/v1/about", (await page.title()) === "Termfy", await page.title());
+  check("document title comes from /api/v1/about", (await page.title()) === title, await page.title());
   await assertNoOverflow(page, "overview after setup");
 
   // ------------------------------------------------------------ tokens
@@ -146,7 +169,7 @@ try {
   await page.locator('button[type="submit"]', { hasText: "Run" }).click();
   await page.getByText("Result").waitFor();
   const resultText = await page.locator("pre").last().innerText();
-  check("tool run returns a result", resultText.includes("Termfy") || resultText.length > 2, resultText.slice(0, 80));
+  check("tool run returns a result", resultText.includes(title) || resultText.length > 2, resultText.slice(0, 80));
   await shot("03-tool-result-1440-light.png");
   await page.keyboard.press("Escape");
 
@@ -196,7 +219,7 @@ try {
     code_challenge_method: "S256",
     resource: `${base}/mcp`,
     scope: "read write",
-    state: "w3-state",
+    state: "test-state",
   }).toString();
   await page.goto(authorize.toString());
   await page.getByRole("heading", { name: /Allow Browser E2E/ }).waitFor();
@@ -205,7 +228,7 @@ try {
   await page.getByRole("button", { name: "Allow" }).click();
   await page.waitForURL(/\/callback\?/);
   const callback = new URL(page.url());
-  check("consent redirects with an authorization code", Boolean(callback.searchParams.get("code")) && callback.searchParams.get("state") === "w3-state", page.url());
+  check("consent redirects with an authorization code", Boolean(callback.searchParams.get("code")) && callback.searchParams.get("state") === "test-state", page.url());
   const tokenResponse = await fetch(`${base}/oauth/token`, {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
@@ -248,6 +271,19 @@ try {
       await assertNoOverflow(page, `overview ${width}px ${theme}`);
       await shot(`painel-${width}-${theme}.png`);
     }
+  }
+
+  // ------------------------------------------- every page on a phone
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto(base + "/");
+  await page.getByRole("heading", { name: "Overview" }).waitFor();
+  const paths = await page.evaluate(() => [...new Set([...document.querySelectorAll('nav a[href^="/"]')].map((a) => a.getAttribute("href")))]);
+  check("the menu lists the pages", paths.length > 1, String(paths.length));
+  for (const path of paths) {
+    await page.goto(base + path);
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(400);
+    await assertNoOverflow(page, `${path} 360px`);
   }
 
   check("no browser console errors", consoleErrors.length === 0, [...consoleErrors, ...badResponses].slice(0, 8).join(" | "));
