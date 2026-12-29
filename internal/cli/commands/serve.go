@@ -100,6 +100,11 @@ func ServeCommand(getRoot func() *cli.Command) *cli.Command {
 				WebFS:        webembed.FS(),
 				Log:          ctx.StderrRaw,
 			}
+			// Own SIGINT and SIGTERM before the port opens: a stop request that
+			// arrives right after startup must shut down cleanly too.
+			signal.Reset(os.Interrupt, syscall.SIGINT, syscall.SIGTERM)
+			sigCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+			defer stop()
 			running, err := server.Start(opts)
 			if err != nil {
 				return cli.Result{}, err
@@ -125,10 +130,6 @@ func ServeCommand(getRoot func() *cli.Command) *cli.Command {
 				openBrowser(snap.PublicURL)
 			}
 
-			// Own SIGINT and SIGTERM while serving so shutdown is clean.
-			signal.Reset(os.Interrupt, syscall.SIGINT, syscall.SIGTERM)
-			sigCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-			defer stop()
 			<-sigCtx.Done()
 			_ = running.Stop(nil)
 			return cli.Result{
