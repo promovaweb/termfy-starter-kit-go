@@ -55,7 +55,19 @@ func HandleMCP(w http.ResponseWriter, r *http.Request, ctx *Context, bridge *Too
 	}
 
 	var headerPtr *string
-	_, hasAuth := r.Header["Authorization"]
+	authValues, hasAuth := r.Header["Authorization"]
+	if len(authValues) > 1 {
+		SetAuthFailure(r, auth.ReasonMalformed)
+		WriteJSON(w, http.StatusUnauthorized, APIErrorBody{
+			Error: APIErrorDetail{
+				Code:    "unauthenticated",
+				Message: "Send a bearer token: an API token or an OAuth access token.",
+			},
+		}, mergeHeaders(cors, map[string]string{
+			"WWW-Authenticate": auth.WWWAuthenticate(ctx.PublicURL(), "invalid_token"),
+		}))
+		return true
+	}
 	if hasAuth {
 		v := r.Header.Get("Authorization")
 		headerPtr = &v

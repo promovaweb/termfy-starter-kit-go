@@ -20,6 +20,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"regexp"
 	"strconv"
@@ -61,66 +62,103 @@ type CIMDError struct{ Message string }
 
 func (e *CIMDError) Error() string { return e.Message }
 
-func isPrivateIPv4(host string) bool {
-	parts := strings.Split(host, ".")
-	if len(parts) != 4 {
+var internalPrefixes = []netip.Prefix{
+	netip.MustParsePrefix("0.0.0.0/8"),
+	netip.MustParsePrefix("10.0.0.0/8"),
+	netip.MustParsePrefix("100.64.0.0/10"),
+	netip.MustParsePrefix("127.0.0.0/8"),
+	netip.MustParsePrefix("169.254.0.0/16"),
+	netip.MustParsePrefix("172.16.0.0/12"),
+	netip.MustParsePrefix("192.0.0.0/24"),
+	netip.MustParsePrefix("192.0.2.0/24"),
+	netip.MustParsePrefix("192.168.0.0/16"),
+	netip.MustParsePrefix("198.18.0.0/15"),
+	netip.MustParsePrefix("198.51.100.0/24"),
+	netip.MustParsePrefix("203.0.113.0/24"),
+	netip.MustParsePrefix("224.0.0.0/4"),
+	netip.MustParsePrefix("240.0.0.0/4"),
+	netip.MustParsePrefix("::/128"),
+	netip.MustParsePrefix("::1/128"),
+	netip.MustParsePrefix("::/96"),
+	netip.MustParsePrefix("::ffff:0:0/96"),
+	netip.MustParsePrefix("::ffff:0:0:0/96"),
+	netip.MustParsePrefix("64:ff9b::/96"),
+	netip.MustParsePrefix("64:ff9b:1::/48"),
+	netip.MustParsePrefix("100::/64"),
+	netip.MustParsePrefix("2001::/32"),
+	netip.MustParsePrefix("2001:db8::/32"),
+	netip.MustParsePrefix("2002::/16"),
+	netip.MustParsePrefix("fc00::/7"),
+	netip.MustParsePrefix("fe80::/10"),
+	netip.MustParsePrefix("ff00::/8"),
+}
+
+func isInternalAddr(addr netip.Addr) bool {
+	if !addr.IsValid() {
 		return false
 	}
-	nums := make([]int, 4)
-	for i, p := range parts {
-		n, err := strconv.Atoi(p)
-		if err != nil || n < 0 || n > 255 || len(p) > 3 {
+	// Unmap ::ffff:a.b.c.d (in any hex or expanded form) to its IPv4 address.
+	if addr.Is4In6() {
+		addr = addr.Unmap()
+	}
+	if addr.IsLoopback() || addr.IsPrivate() || addr.IsLinkLocalUnicast() ||
+		addr.IsLinkLocalMulticast() || addr.IsMulticast() || addr.IsUnspecified() {
+		return true
+	}
+	for _, p := range internalPrefixes {
+		if p.Contains(addr) {
+			return true
+		}
+	}
+	return false
+}
+
+// isNonCanonicalIPv4 reports whether host looks like an alternative IPv4 form
+// accepted by inet_aton/getaddrinfo: single decimal/hex/octal integer, or 2-4
+// dot-separated numeric parts (decimal, octal with leading 0, or 0x hex).
+func isNonCanonicalIPv4(host string) bool {
+	parts := strings.Split(host, ".")
+	if len(parts) < 1 || len(parts) > 4 {
+		return false
+	}
+	for _, p := range parts {
+		if p == "" {
 			return false
 		}
-		nums[i] = n
+		if _, err := strconv.ParseUint(p, 0, 32); err != nil {
+			return false
+		}
 	}
-	a, b := nums[0], nums[1]
-	return a == 0 || a == 10 || a == 127 || (a == 100 && b >= 64 && b <= 127) ||
-		(a == 169 && b == 254) || (a == 172 && b >= 16 && b <= 31) || (a == 192 && b == 168) || a >= 224
+	return true
 }
 
 // IsInternalHost reports whether a host name or IP literal points inside
 // the network.
 func IsInternalHost(hostname string) bool {
-	host := strings.TrimSuffix(strings.ToLower(hostname), ".")
+	host := strings.TrimSuffix(strings.ToLower(strings.TrimSpace(hostname)), ".")
 	if host == "" || host == "localhost" || strings.HasSuffix(host, ".localhost") ||
 		strings.HasSuffix(host, ".local") || strings.HasSuffix(host, ".internal") ||
 		strings.HasSuffix(host, ".lan") || strings.HasSuffix(host, ".home.arpa") {
 		return true
 	}
-	if matched, _ := regexp.MatchString(`^\d+$`, host); matched {
-		return true
-	}
-	if isPrivateIPv4(host) {
-		return true
-	}
 	if strings.HasPrefix(host, "[") && strings.HasSuffix(host, "]") {
-		v6 := strings.ToLower(host[1 : len(host)-1])
-		if v6 == "::" || v6 == "::1" {
-			return true
-		}
-		if strings.HasPrefix(v6, "fc") || strings.HasPrefix(v6, "fd") ||
-			strings.HasPrefix(v6, "fe8") || strings.HasPrefix(v6, "fe9") ||
-			strings.HasPrefix(v6, "fea") || strings.HasPrefix(v6, "feb") {
-			return true
-		}
-		if strings.HasPrefix(v6, "::ffff:") {
-			return true
-		}
-		ip := net.ParseIP(v6)
-		if ip != nil && (ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast()) {
-			return true
-		}
+		host = host[1 : len(host)-1]
 	}
-	// Bare IPv6 literal without brackets, as returned by DNS lookups.
-	if strings.Contains(host, ":") {
-		ip := net.ParseIP(host)
-		if ip != nil && (ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsUnspecified()) {
+	// Strip an IPv6 zone identifier (%eth0 or percent-encoded %25eth0).
+	if idx := strings.IndexByte(host, '%'); idx >= 0 {
+		host = host[:idx]
+	}
+	if addr, err := netip.ParseAddr(host); err == nil {
+		// Reject any IPv4-mapped IPv6 literal unconditionally (even public IPv4)
+		// to match the previous policy, plus all internal ranges.
+		if addr.Is4In6() || isInternalAddr(addr) {
 			return true
 		}
-		if strings.HasPrefix(host, "::ffff:") {
-			return true
-		}
+		return false
+	}
+	// Reject alternative IPv4 literals (hex, octal, decimal integer, shorthand).
+	if isNonCanonicalIPv4(host) {
+		return true
 	}
 	return false
 }
@@ -327,8 +365,14 @@ func (r *CIMDResolver) dialer() *net.Dialer {
 
 func (r *CIMDResolver) defaultFetch(ctx context.Context, rawURL string) (CIMDResponse, error) {
 	client := &http.Client{
-		Timeout:   CIMDTimeout,
-		Transport: &http.Transport{DialContext: r.dialer().DialContext, DisableKeepAlives: true},
+		Timeout: CIMDTimeout,
+		// Proxy is explicitly nil so HTTP_PROXY / HTTPS_PROXY environment
+		// variables cannot route metadata document fetches into an internal proxy.
+		Transport: &http.Transport{
+			Proxy:             nil,
+			DialContext:       r.dialer().DialContext,
+			DisableKeepAlives: true,
+		},
 		CheckRedirect: func(*http.Request, []*http.Request) error {
 			return http.ErrUseLastResponse
 		},

@@ -35,7 +35,15 @@ func SessionUser(r *http.Request) (string, bool) {
 // PrincipalOf resolves the authenticated caller of an /api/v1 request, or nil
 // when anonymous. Invalid bearer headers return 401; OAuth tokens return 403.
 func PrincipalOf(r *http.Request, ctx *Context) (*auth.Principal, error) {
-	if _, hasAuth := r.Header["Authorization"]; hasAuth {
+	if authValues, hasAuth := r.Header["Authorization"]; hasAuth {
+		if len(authValues) > 1 {
+			SetAuthFailure(r, auth.ReasonMalformed)
+			return nil, &HTTPError{
+				Status:  http.StatusUnauthorized,
+				Code:    "unauthenticated",
+				Message: "The bearer token is invalid, expired or revoked.",
+			}
+		}
 		headerVal := r.Header.Get("Authorization")
 		res, err := auth.CheckBearer(&headerVal, ctx.MCPURL())
 		if err != nil {

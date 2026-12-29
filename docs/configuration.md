@@ -37,7 +37,7 @@ Keys em notação de ponto. O schema do esqueleto:
 | `server.port` | number | derivado do nome do binário (40000 a 49999) | porta TCP do servidor web |
 | `server.public_url` | string | `""` | URL pública (HTTPS) usada nos metadados OAuth e nas instruções de conexão; vazio usa `http://<host>:<port>` |
 | `server.allowed_origins` | string | `""` | origens extras separadas por vírgula permitidas no CORS de `/mcp` e `/.well-known` |
-| `server.trust_proxy` | boolean | `false` | confia em `X-Forwarded-For` e `X-Forwarded-Proto` vindos de proxy reverso em loopback |
+| `server.trust_proxy` | boolean | `false` | confia em `X-Forwarded-For` e `X-Forwarded-Proto` de um proxy reverso nesta máquina ou numa rede privada |
 | `telemetry.enabled` | boolean | `false` | reservado para projetos derivados |
 
 As keys `tui.*` são lidas ao abrir a TUI. Uma mudança feita na aba Settings

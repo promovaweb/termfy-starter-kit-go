@@ -32,10 +32,10 @@ func ValidRedirectURI(value any) bool {
 	}
 	scheme := strings.ToLower(u.Scheme) + ":"
 	if scheme == "https:" {
-		return true
+		return u.Hostname() != "" && u.User == nil
 	}
 	if scheme == "http:" {
-		return loopbackHosts[u.Hostname()] || loopbackHosts["["+u.Hostname()+"]"]
+		return u.User == nil && (loopbackHosts[u.Hostname()] || loopbackHosts["["+u.Hostname()+"]"])
 	}
 	// url.Parse keeps the scheme without the colon in u.Scheme.
 	raw := strings.ToLower(u.Scheme) + ":"
@@ -64,6 +64,9 @@ func MatchRedirectURI(registered []string, presented string) bool {
 		if r == presented {
 			return true
 		}
+	}
+	if strings.Contains(presented, "#") {
+		return false
 	}
 	p, err := url.Parse(presented)
 	if err != nil {

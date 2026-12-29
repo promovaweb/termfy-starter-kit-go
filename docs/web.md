@@ -179,7 +179,7 @@ Erros respondem `{ "error": { "code", "message", "issues"? } }`. Tokens OAuth va
 - CORS só para a URL pública e para `server.allowed_origins`; os endpoints de descoberta e de token do OAuth respondem a qualquer origem.
 - Limites de corpo (1 MiB) e de tempo nas requisições do servidor.
 - Teto de pedidos OAuth pendentes em memória e limite de tentativas em login, setup, `/oauth/authorize`, `/oauth/register` e `/oauth/token`.
-- O limite por endereço só confia em `X-Forwarded-For` quando `server.trust_proxy` está ativo e a conexão vem de loopback.
+- O limite por endereço só usa `X-Forwarded-For` com `server.trust_proxy` ativo e a conexão vinda desta máquina ou de uma rede privada, como a do Docker. Vale só o último IP da lista, escrito pelo proxy: quem faz o pedido pode inventar os outros.
 - Comparação de segredos em tempo constante; nenhum segredo aparece em log, erro ou listagem.
 
 ## Administração

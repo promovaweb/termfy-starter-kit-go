@@ -26,6 +26,9 @@ func NewRateLimiter(limit int, window time.Duration) *RateLimiter {
 	return &RateLimiter{hits: map[string]rateEntry{}, Limit: limit, Window: window}
 }
 
+// MaxRateLimiterEntries bounds the number of keys held in memory at once.
+var MaxRateLimiterEntries = 10000
+
 // Hit counts one attempt and returns the seconds to wait when the key is
 // over the limit, else 0. A nil now uses the current time.
 func (l *RateLimiter) Hit(key string, now ...time.Time) int {
@@ -38,11 +41,14 @@ func (l *RateLimiter) Hit(key string, now ...time.Time) int {
 	if l.hits == nil {
 		l.hits = map[string]rateEntry{}
 	}
-	if len(l.hits) > 10000 {
+	if len(l.hits) >= MaxRateLimiterEntries {
 		l.pruneLocked(at)
 	}
 	entry, ok := l.hits[key]
 	if !ok || !entry.resetAt.After(at) {
+		if !ok && len(l.hits) >= MaxRateLimiterEntries {
+			l.evictOldestLocked()
+		}
 		l.hits[key] = rateEntry{count: 1, resetAt: at.Add(l.Window)}
 		return 0
 	}
@@ -73,5 +79,21 @@ func (l *RateLimiter) pruneLocked(now time.Time) {
 		if !e.resetAt.After(now) {
 			delete(l.hits, k)
 		}
+	}
+}
+
+func (l *RateLimiter) evictOldestLocked() {
+	var oldestKey string
+	var oldestTime time.Time
+	first := true
+	for k, e := range l.hits {
+		if first || e.resetAt.Before(oldestTime) {
+			oldestKey = k
+			oldestTime = e.resetAt
+			first = false
+		}
+	}
+	if !first {
+		delete(l.hits, oldestKey)
 	}
 }

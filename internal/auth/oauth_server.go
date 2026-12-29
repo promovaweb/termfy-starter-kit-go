@@ -19,6 +19,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"html"
 	"io"
@@ -333,11 +334,18 @@ func resolveOAuthClient(ctx context.Context, resolver *CIMDResolver, clientID st
 	return resolvedClient{}, &OAuthError{Code: "invalid_client", Description: "Unknown client_id. Register the client first.", Status: 401}
 }
 
-func readOAuthBody(r *http.Request) map[string]string {
+func readOAuthBody(r *http.Request) (map[string]string, error) {
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		var maxErr *http.MaxBytesError
+		if errors.As(err, &maxErr) {
+			return nil, &OAuthError{Code: "invalid_request", Description: "Request body is too large.", Status: http.StatusRequestEntityTooLarge}
+		}
+		return map[string]string{}, nil
+	}
 	ct := r.Header.Get("Content-Type")
 	if strings.Contains(ct, "application/json") {
 		var data map[string]any
-		body, _ := io.ReadAll(io.LimitReader(r.Body, 1<<20))
 		_ = json.Unmarshal(body, &data)
 		out := map[string]string{}
 		for k, v := range data {
@@ -345,20 +353,35 @@ func readOAuthBody(r *http.Request) map[string]string {
 				out[k] = s
 			}
 		}
-		return out
+		return out, nil
 	}
-	body, _ := io.ReadAll(io.LimitReader(r.Body, 1<<20))
 	vals, _ := url.ParseQuery(string(body))
 	out := map[string]string{}
 	for k := range vals {
 		out[k] = vals.Get(k)
 	}
-	return out
+	return out, nil
 }
 
-// IsLoopbackRemoteAddr reports whether remoteAddr (host:port or host) refers
-// to a loopback address (127.0.0.0/8 or ::1).
-func IsLoopbackRemoteAddr(remoteAddr string) bool {
+// LastForwardedValue returns the last non-empty comma-separated item across
+// repeated header values (for X-Forwarded-For and X-Forwarded-Proto written
+// by a local reverse proxy).
+func LastForwardedValue(values []string) string {
+	for i := len(values) - 1; i >= 0; i-- {
+		parts := strings.Split(values[i], ",")
+		for j := len(parts) - 1; j >= 0; j-- {
+			if item := strings.TrimSpace(parts[j]); item != "" {
+				return item
+			}
+		}
+	}
+	return ""
+}
+
+// IsLocalProxyAddr reports whether remoteAddr (host:port or host) is a
+// loopback or private-network address, where a reverse proxy lives: on this
+// machine or in a container network. Only those peers may send X-Forwarded-*.
+func IsLocalProxyAddr(remoteAddr string) bool {
 	host := strings.TrimSpace(remoteAddr)
 	if host == "" {
 		return false
@@ -371,21 +394,18 @@ func IsLoopbackRemoteAddr(remoteAddr string) bool {
 		return true
 	}
 	ip := net.ParseIP(host)
-	return ip != nil && ip.IsLoopback()
+	return ip != nil && (ip.IsLoopback() || ip.IsPrivate())
 }
 
 func oauthClientAddress(r *http.Request, ctx OAuthContext) string {
 	if ctx.ClientAddress != nil {
 		return ctx.ClientAddress(r)
 	}
-	if ctx.TrustProxy && IsLoopbackRemoteAddr(r.RemoteAddr) {
-		if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
-			first := strings.TrimSpace(strings.Split(xff, ",")[0])
-			if first != "" {
-				return first
-			}
+	if ctx.TrustProxy && IsLocalProxyAddr(r.RemoteAddr) {
+		if last := LastForwardedValue(r.Header.Values("X-Forwarded-For")); last != "" {
+			return last
 		}
-		if xr := strings.TrimSpace(r.Header.Get("X-Real-IP")); xr != "" {
+		if xr := LastForwardedValue(r.Header.Values("X-Real-IP")); xr != "" {
 			return xr
 		}
 	}
@@ -405,7 +425,16 @@ func handleRegister(w http.ResponseWriter, r *http.Request, ctx OAuthContext) {
 		writeOAuthError(w, &OAuthError{Code: "slow_down", Description: "Too many registrations. Try again in a minute.", Status: 429}, true)
 		return
 	}
-	body, _ := io.ReadAll(io.LimitReader(r.Body, 1<<20))
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		var maxErr *http.MaxBytesError
+		if errors.As(err, &maxErr) {
+			writeOAuthError(w, &OAuthError{Code: "invalid_client_metadata", Description: "Request body is too large.", Status: http.StatusRequestEntityTooLarge}, true)
+			return
+		}
+		writeOAuthError(w, &OAuthError{Code: "invalid_client_metadata", Description: "Send the client metadata as a JSON object.", Status: 400}, true)
+		return
+	}
 	var input map[string]any
 	if err := json.Unmarshal(body, &input); err != nil || input == nil {
 		writeOAuthError(w, &OAuthError{Code: "invalid_client_metadata", Description: "Send the client metadata as a JSON object.", Status: 400}, true)
@@ -612,23 +641,30 @@ func handleAuthorizeRequestInfo(w http.ResponseWriter, r *http.Request, ctx OAut
 	}, 200, false)
 }
 
-func sameOriginRequest(r *http.Request, publicURL string) bool {
-	origin := r.Header.Get("Origin")
-	if origin == "" {
+func sameOriginRequest(r *http.Request, ctx OAuthContext) bool {
+	origins := r.Header.Values("Origin")
+	if len(origins) != 1 || strings.TrimSpace(origins[0]) == "" {
 		return false
 	}
+	origin := strings.ToLower(strings.TrimSpace(origins[0]))
 	allowed := map[string]bool{}
-	if u, err := url.Parse(publicURL); err == nil {
-		allowed[u.Scheme+"://"+u.Host] = true
+	if u, err := url.Parse(ctx.publicURL()); err == nil && u.Scheme != "" && u.Host != "" {
+		allowed[strings.ToLower(u.Scheme)+"://"+strings.ToLower(u.Host)] = true
 	}
 	scheme := "http"
 	if r.TLS != nil {
 		scheme = "https"
+	} else if ctx.TrustProxy && IsLocalProxyAddr(r.RemoteAddr) {
+		if proto := strings.ToLower(LastForwardedValue(r.Header.Values("X-Forwarded-Proto"))); proto == "https" || proto == "http" {
+			scheme = proto
+		}
 	}
-	allowed[scheme+"://"+r.Host] = true
+	if r.Host != "" {
+		allowed[scheme+"://"+strings.ToLower(r.Host)] = true
+	}
 	// r.URL is usually path-only; fall back to the Host header origin.
-	if r.URL != nil && r.URL.Host != "" {
-		allowed[r.URL.Scheme+"://"+r.URL.Host] = true
+	if r.URL != nil && r.URL.Scheme != "" && r.URL.Host != "" {
+		allowed[strings.ToLower(r.URL.Scheme)+"://"+strings.ToLower(r.URL.Host)] = true
 	}
 	return allowed[origin]
 }
@@ -644,11 +680,20 @@ func handleAuthorizeDecision(w http.ResponseWriter, r *http.Request, ctx OAuthCo
 		writeOAuthJSON(w, map[string]any{"error": map[string]any{"code": "unauthenticated", "message": "Log in first."}}, 401, false)
 		return
 	}
-	if !sameOriginRequest(r, ctx.publicURL()) {
+	if !sameOriginRequest(r, ctx) {
 		writeOAuthJSON(w, map[string]any{"error": map[string]any{"code": "forbidden", "message": "Cross-origin consent is not allowed."}}, 403, false)
 		return
 	}
-	body, _ := io.ReadAll(io.LimitReader(r.Body, 1<<20))
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		var maxErr *http.MaxBytesError
+		if errors.As(err, &maxErr) {
+			writeOAuthJSON(w, map[string]any{"error": map[string]any{"code": "payload_too_large", "message": "Request body is too large."}}, http.StatusRequestEntityTooLarge, false)
+			return
+		}
+		writeOAuthJSON(w, map[string]any{"error": map[string]any{"code": "invalid", "message": "Could not read request body."}}, 400, false)
+		return
+	}
 	var input struct {
 		RequestID string   `json:"request_id"`
 		Approve   bool     `json:"approve"`
@@ -805,7 +850,7 @@ func exchangeCode(w http.ResponseWriter, body map[string]string, ctx OAuthContex
 		return
 	}
 	verifier := body["code_verifier"]
-	if !IsCodeVerifier(verifier) || S256(verifier) != issued.codeChallenge {
+	if !IsCodeVerifier(verifier) || !SafeEqual(S256(verifier), issued.codeChallenge) {
 		writeOAuthError(w, &OAuthError{Code: "invalid_grant", Description: "The PKCE code_verifier does not match.", Status: 400}, true)
 		return
 	}
@@ -945,7 +990,15 @@ func handleToken(w http.ResponseWriter, r *http.Request, ctx OAuthContext) {
 		writeOAuthError(w, &OAuthError{Code: "slow_down", Description: "Too many token requests. Try again in a minute.", Status: 429}, true)
 		return
 	}
-	body := readOAuthBody(r)
+	body, err := readOAuthBody(r)
+	if err != nil {
+		if oe, ok := err.(*OAuthError); ok {
+			writeOAuthError(w, oe, true)
+			return
+		}
+		writeOAuthError(w, &OAuthError{Code: "invalid_request", Description: "Could not read request body.", Status: 400}, true)
+		return
+	}
 	switch body["grant_type"] {
 	case "authorization_code":
 		exchangeCode(w, body, ctx)
@@ -957,7 +1010,15 @@ func handleToken(w http.ResponseWriter, r *http.Request, ctx OAuthContext) {
 }
 
 func handleRevoke(w http.ResponseWriter, r *http.Request) {
-	body := readOAuthBody(r)
+	body, err := readOAuthBody(r)
+	if err != nil {
+		if oe, ok := err.(*OAuthError); ok {
+			writeOAuthError(w, oe, true)
+			return
+		}
+		writeOAuthError(w, &OAuthError{Code: "invalid_request", Description: "Could not read request body.", Status: 400}, true)
+		return
+	}
 	hash := SHA256Hex(body["token"])
 	_ = MutateAuth(func(state *AuthState) (bool, error) {
 		kept := make([]StoredGrant, 0, len(state.Grants))

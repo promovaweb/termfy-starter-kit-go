@@ -7,6 +7,7 @@ package server
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -293,8 +294,11 @@ func dispatchAPI(w http.ResponseWriter, r *http.Request, ctx *Context, address s
 				Message: fmt.Sprintf("Wrong setup code. It is printed by %q in the terminal.", app.GetManifest().Bin+" serve"),
 			}
 		}
-		user, err := auth.CreateUser(username, password)
+		user, err := auth.CreateFirstUser(username, password)
 		if err != nil {
+			if errors.Is(err, auth.ErrAlreadySetUp) {
+				return &HTTPError{Status: http.StatusConflict, Code: "already_set_up", Message: "The server already has a user. Log in instead."}
+			}
 			return err
 		}
 		sess, err := auth.CreateSession(user.Username)

@@ -350,14 +350,12 @@ func SerializeCookie(name, value string, maxAge int, secure bool) string {
 
 // ClientAddress returns the caller address for rate limiting. X-Forwarded-For
 // is trusted only when server.trust_proxy is true AND the TCP connection comes
-// from a loopback address.
+// from a loopback or private-network address, using its last item (the one the
+// proxy writes; the caller can invent the others).
 func ClientAddress(r *http.Request, ctx *Context) string {
-	if ctx != nil && ctx.TrustProxy() && auth.IsLoopbackRemoteAddr(r.RemoteAddr) {
-		if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
-			first := strings.TrimSpace(strings.Split(xff, ",")[0])
-			if first != "" {
-				return first
-			}
+	if ctx != nil && ctx.TrustProxy() && auth.IsLocalProxyAddr(r.RemoteAddr) {
+		if last := auth.LastForwardedValue(r.Header.Values("X-Forwarded-For")); last != "" {
+			return last
 		}
 	}
 	host := strings.TrimSpace(r.RemoteAddr)
@@ -385,8 +383,8 @@ func requestOrigin(r *http.Request, ctx *Context) string {
 	scheme := "http"
 	if r.TLS != nil {
 		scheme = "https"
-	} else if ctx != nil && ctx.TrustProxy() && auth.IsLoopbackRemoteAddr(r.RemoteAddr) {
-		if proto := strings.ToLower(strings.TrimSpace(r.Header.Get("X-Forwarded-Proto"))); proto == "https" || proto == "http" {
+	} else if ctx != nil && ctx.TrustProxy() && auth.IsLocalProxyAddr(r.RemoteAddr) {
+		if proto := strings.ToLower(auth.LastForwardedValue(r.Header.Values("X-Forwarded-Proto"))); proto == "https" || proto == "http" {
 			scheme = proto
 		}
 	}
@@ -398,10 +396,11 @@ func requestOrigin(r *http.Request, ctx *Context) string {
 
 // CORSHeaders returns CORS headers for an allowed origin, or an empty map.
 func CORSHeaders(r *http.Request, ctx *Context) map[string]string {
-	origin := r.Header.Get("Origin")
-	if origin == "" {
+	origins := r.Header.Values("Origin")
+	if len(origins) != 1 || strings.TrimSpace(origins[0]) == "" {
 		return nil
 	}
+	origin := strings.TrimSpace(origins[0])
 	pubOrigin := originOfURL(ctx.PublicURL())
 	allowed := strings.EqualFold(origin, pubOrigin)
 	if !allowed {
@@ -423,13 +422,14 @@ func CORSHeaders(r *http.Request, ctx *Context) map[string]string {
 }
 
 // AssertSameOrigin enforces the CSRF guard for cookie-authenticated writes:
-// Origin must match either the public URL origin or the request origin.
+// Origin must be a single header matching either the public URL origin or the
+// request origin.
 func AssertSameOrigin(r *http.Request, ctx *Context) error {
-	origin := r.Header.Get("Origin")
-	if origin == "" {
+	origins := r.Header.Values("Origin")
+	if len(origins) != 1 || strings.TrimSpace(origins[0]) == "" {
 		return &HTTPError{Status: http.StatusForbidden, Code: "forbidden", Message: "Cross-origin requests cannot change data with a browser session."}
 	}
-	normOrigin := strings.ToLower(origin)
+	normOrigin := strings.ToLower(strings.TrimSpace(origins[0]))
 	pubOrigin := originOfURL(ctx.PublicURL())
 	reqOrigin := requestOrigin(r, ctx)
 	if normOrigin == pubOrigin || (reqOrigin != "" && normOrigin == reqOrigin) {

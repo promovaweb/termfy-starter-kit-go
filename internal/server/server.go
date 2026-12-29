@@ -131,6 +131,25 @@ func isBackendPath(p string) bool {
 		strings.HasPrefix(p, "/.well-known/")
 }
 
+func sanitizeLogPath(p string) string {
+	for i := 0; i < len(p); i++ {
+		if p[i] < 0x20 || p[i] == 0x7f {
+			var sb strings.Builder
+			sb.Grow(len(p))
+			for j := 0; j < len(p); j++ {
+				b := p[j]
+				if b < 0x20 || b == 0x7f {
+					fmt.Fprintf(&sb, "\\x%02x", b)
+				} else {
+					sb.WriteByte(b)
+				}
+			}
+			return sb.String()
+		}
+	}
+	return p
+}
+
 func settingsSignature() string {
 	info, err := os.Stat(config.SettingsPath())
 	if err != nil {
@@ -243,7 +262,7 @@ func NewHandler(ctx *Context, opts Options) (http.Handler, func() error, error) 
 					suffix = " auth=" + string(holder.reason)
 				}
 				line := fmt.Sprintf("%s %s %s %d %dms%s\n",
-					auth.NowISO(), r.Method, r.URL.Path, rec.status, time.Since(started).Milliseconds(), suffix)
+					auth.NowISO(), r.Method, sanitizeLogPath(r.URL.Path), rec.status, time.Since(started).Milliseconds(), suffix)
 				_, _ = io.WriteString(logWriter, line)
 			}
 		}()

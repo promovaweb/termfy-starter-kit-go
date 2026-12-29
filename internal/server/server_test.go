@@ -497,10 +497,10 @@ func TestBodyLimitRateLimitsPendingCapAndLoopbackXFF(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = closeFn() })
 
-	// 1. ClientAddress trusts X-Forwarded-For ONLY from loopback when trust_proxy=true
+	// 1. ClientAddress trusts the last X-Forwarded-For item ONLY from loopback when trust_proxy=true
 	reqLoopback := httptest.NewRequest(http.MethodGet, "/healthz", nil)
 	reqLoopback.RemoteAddr = "127.0.0.1:54321"
-	reqLoopback.Header.Set("X-Forwarded-For", "198.51.100.42, 10.0.0.1")
+	reqLoopback.Header.Set("X-Forwarded-For", "10.0.0.1, 198.51.100.42")
 	if got := server.ClientAddress(reqLoopback, ctx); got != "198.51.100.42" {
 		t.Fatalf("loopback XFF = %q, want 198.51.100.42", got)
 	}

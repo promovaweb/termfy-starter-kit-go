@@ -13,6 +13,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math/big"
 	"regexp"
@@ -189,6 +190,36 @@ func CheckNewUser(username, password string) error {
 		return app.ErrUsage("Use 2 to 32 lower-case letters, digits, dot, hyphen or underscore for the username.")
 	}
 	return checkPasswordValue(password)
+}
+
+// ErrAlreadySetUp is returned by CreateFirstUser when a user already exists.
+var ErrAlreadySetUp = errors.New("server already has a user")
+
+// CreateFirstUser atomically creates the first web user under the vault lock.
+// If another user already exists, it returns ErrAlreadySetUp without writing.
+func CreateFirstUser(username, password string) (UserInfo, error) {
+	name := strings.ToLower(strings.TrimSpace(username))
+	if err := CheckNewUser(name, password); err != nil {
+		return UserInfo{}, err
+	}
+	hash, err := HashPassword(password)
+	if err != nil {
+		return UserInfo{}, err
+	}
+	var created UserInfo
+	err = MutateAuth(func(state *AuthState) (bool, error) {
+		if len(state.Users) > 0 {
+			return false, ErrAlreadySetUp
+		}
+		user := StoredUser{Username: name, PasswordHash: hash, CreatedAt: NowISO(), LastLoginAt: nil}
+		state.Users = append(state.Users, user)
+		created = userInfo(user)
+		return true, nil
+	})
+	if err != nil {
+		return UserInfo{}, err
+	}
+	return created, nil
 }
 
 // CreateUser creates a web user and fails when the username is taken.
@@ -418,12 +449,12 @@ func SetupCode() (string, error) {
 }
 
 // ConsumeSetupCode consumes the setup code: true once, for the right code,
-// while no user exists.
+// while no user exists. Holding setupMu across the check and clear prevents
+// two concurrent setup requests from both consuming the same code.
 func ConsumeSetupCode(code string) (bool, error) {
 	setupMu.Lock()
-	current := setupCode
-	setupMu.Unlock()
-	if current == "" {
+	defer setupMu.Unlock()
+	if setupCode == "" {
 		return false, nil
 	}
 	state, err := LoadAuth()
@@ -431,6 +462,7 @@ func ConsumeSetupCode(code string) (bool, error) {
 		return false, err
 	}
 	if len(state.Users) > 0 {
+		setupCode = ""
 		return false, nil
 	}
 	cleaned := strings.ToUpper(strings.TrimSpace(code))
@@ -440,11 +472,9 @@ func ConsumeSetupCode(code string) (bool, error) {
 			kept = append(kept, r)
 		}
 	}
-	ok := SafeEqual(string(kept), current)
+	ok := SafeEqual(string(kept), setupCode)
 	if ok {
-		setupMu.Lock()
 		setupCode = ""
-		setupMu.Unlock()
 	}
 	return ok, nil
 }
