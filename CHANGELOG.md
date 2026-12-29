@@ -4,6 +4,12 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-29
+
+### Corrigido
+
+- O workflow de release grava as notas fora do repositório. Na 0.1.0 o GoReleaser recusava o arquivo solto e a release não saía.
+
 ## [0.1.0] - 2026-12-29
 
 ### Adicionado

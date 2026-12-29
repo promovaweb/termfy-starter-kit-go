@@ -121,3 +121,23 @@ func TestReleaseArtifactNamesMatchBunKit(t *testing.T) {
 		}
 	}
 }
+
+// TestReleaseNotesStayOutsideTheRepository guards against GoReleaser refusing
+// a dirty tree, and against losing the notes when the changelog is disabled.
+func TestReleaseNotesStayOutsideTheRepository(t *testing.T) {
+	root := repoRoot(t)
+	workflow, err := os.ReadFile(filepath.Join(root, ".github", "workflows", "release.yml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(workflow), "> notas.md") || !strings.Contains(string(workflow), "--release-notes ${{ runner.temp }}/notas.md") {
+		t.Fatal("release notes must be written to the runner temporary folder")
+	}
+	config, err := os.ReadFile(filepath.Join(root, ".goreleaser.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(config), "changelog:") {
+		t.Fatal("a disabled changelog makes GoReleaser ignore --release-notes")
+	}
+}

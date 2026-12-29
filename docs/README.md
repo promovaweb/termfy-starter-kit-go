@@ -24,7 +24,7 @@ tabela de exit codes.
 - [release.md](release.md): versão, changelog, tag, GitHub Release e binários.
 - [opencli.json](opencli.json): descrição OpenCLI gerada por `make opencli`.
 
-A versão 0.1.0 não tem modo web. Não há `serve`, API HTTP, MCP por HTTP nem
+A série 0.1 não tem modo web. Não há `serve`, API HTTP, MCP por HTTP nem
 OAuth; quem precisa deles hoje usa o kit em Bun.
 
 ## Documentação embutida

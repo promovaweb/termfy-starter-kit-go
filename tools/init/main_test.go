@@ -10,6 +10,8 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+
+	"github.com/promovaweb/termfy-starter-kit-go/internal/app"
 )
 
 func repoRoot(t *testing.T) string {
@@ -85,7 +87,7 @@ func TestInitRenamesAndStillBuilds(t *testing.T) {
 	}
 
 	manifest := read(t, filepath.Join(dir, "termfy.toml"))
-	for _, want := range []string{`bin = "notes"`, `title = "Notes"`, `version = "0.1.0"`, `starter_kit = "0.1.0"`, "https://promovaweb.com/discord"} {
+	for _, want := range []string{`bin = "notes"`, `title = "Notes"`, `version = "0.1.0"`, `starter_kit = "` + app.GetManifest().Version + `"`, "https://promovaweb.com/discord"} {
 		if !strings.Contains(manifest, want) {
 			t.Fatalf("termfy.toml missing %q:\n%s", want, manifest)
 		}

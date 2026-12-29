@@ -33,14 +33,14 @@ jobs:
             $0 ~ "^## \\[" v "\\]" { imprimir = 1; next }
             /^## \[/ { if (imprimir) exit }
             imprimir { print }
-          ' CHANGELOG.md > notas.md
-          test -s notas.md || echo "Release ${GITHUB_REF_NAME}." > notas.md
+          ' CHANGELOG.md > "$RUNNER_TEMP/notas.md"
+          test -s "$RUNNER_TEMP/notas.md" || echo "Release ${GITHUB_REF_NAME}." > "$RUNNER_TEMP/notas.md"
 
       - name: Publicar GitHub Release com o GoReleaser
         uses: goreleaser/goreleaser-action@v6
         with:
           distribution: goreleaser
           version: v2.20.7
-          args: release --clean --release-notes notas.md
+          args: release --clean --release-notes ${{ runner.temp }}/notas.md
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

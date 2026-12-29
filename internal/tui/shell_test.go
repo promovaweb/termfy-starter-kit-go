@@ -20,6 +20,14 @@ import (
 	"github.com/promovaweb/termfy-starter-kit-go/internal/tui"
 )
 
+// versionText matches a printed version and the padding that follows it.
+var versionText = regexp.MustCompile(`v\d+\.\d+\.\d+ *`)
+
+// anyVersion hides the version so a release does not invalidate the frames.
+func anyVersion(frame string) string {
+	return versionText.ReplaceAllString(frame, "vX ")
+}
+
 var update = flag.Bool("update", false, "rewrite the reference frames in testdata/frames")
 
 var sizes = [][2]int{{60, 16}, {80, 24}, {120, 32}, {200, 60}}
@@ -82,7 +90,7 @@ func TestReferenceFrames(t *testing.T) {
 				if err != nil {
 					t.Fatalf("missing reference frame %s; run go test ./internal/tui -update", path)
 				}
-				if string(want) != got {
+				if anyVersion(string(want)) != anyVersion(got) {
 					t.Fatalf("frame %s differs from the reference\n--- want\n%s--- got\n%s", name, want, got)
 				}
 			})

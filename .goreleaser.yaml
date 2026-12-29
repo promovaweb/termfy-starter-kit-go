@@ -41,6 +41,3 @@ snapshot:
 release:
   prerelease: auto
   name_template: "{{ .ProjectName }} {{ .Tag }}"
-
-changelog:
-  disable: true

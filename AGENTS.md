@@ -3,7 +3,7 @@
 Este repositório é o starter kit do Termfy: um binário em Go com três modos
 no mesmo executável. Sem argumentos abre a TUI; com argumentos roda como CLI
 com saída em texto ou `--json`; `<bin> mcp` vira servidor Model Context
-Protocol via stdio. A versão 0.1.0 não tem modo web. Ele é um template do
+Protocol via stdio. A série 0.1 não tem modo web. Ele é um template do
 GitHub; projetos derivados herdam esta estrutura.
 
 As skills que ensinam a evoluir este projeto vêm do framework

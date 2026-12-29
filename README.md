@@ -56,7 +56,7 @@ interface no formato [OpenCLI](https://opencli.org); o MCP usa o
 
 <!-- template-only:start -->
 
-A versão 0.1.0 não tem modo web: não há `serve`, servidor HTTP, MCP por HTTP
+A série 0.1 não tem modo web: não há `serve`, servidor HTTP, MCP por HTTP
 nem OAuth. Quem precisa do modo web hoje usa o
 [kit em Bun](https://github.com/promovaweb/termfy-starter-kit-bun), que traz
 os quatro modos. O modo web do kit em Go fica para a versão seguinte.
