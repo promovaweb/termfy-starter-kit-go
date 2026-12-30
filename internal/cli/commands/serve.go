@@ -88,6 +88,9 @@ func ServeCommand(getRoot func() *cli.Command) *cli.Command {
 				ServerStatus: func(c context.Context) (any, error) {
 					return server.Status(c, 0)
 				},
+				CLIDocument: func() any {
+					return cli.GenerateOpenCLI(getRoot())
+				},
 			}
 			opts := server.Options{
 				Host:         ctx.Options.String("host"),

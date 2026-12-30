@@ -4,7 +4,7 @@
  * a top bar with the theme switch and the account menu.
  */
 import { useState, type ReactNode } from "react";
-import { AppWindow, BookOpen, ExternalLink, Gauge, KeyRound, LogOut, Menu, Monitor, Moon, Settings2, Sun, LockKeyhole, SquareTerminal, Wrench } from "lucide-react";
+import { AppWindow, BookOpen, ExternalLink, Gauge, KeyRound, LogOut, Menu, Monitor, Moon, Settings2, Sun, LockKeyhole, SquareTerminal, Terminal, Wrench } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Dialog, SheetContent } from "../components/ui/dialog";
 import { Logo } from "../components/app/logo";
@@ -16,6 +16,7 @@ import { cn } from "../lib/utils";
 /** Destinations of the sidebar, in order. */
 export const NAV = [
   { href: "/", label: "Overview", icon: Gauge },
+  { href: "/cli", label: "CLI", icon: Terminal },
   { href: "/tools", label: "Tools", icon: Wrench },
   { href: "/console", label: "API console", icon: SquareTerminal },
   { href: "/tokens", label: "API tokens", icon: KeyRound },

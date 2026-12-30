@@ -10,7 +10,7 @@
  *
  * Usage:
  *   make build            (repository root, once)
- *   bun install           (inside web/, once)
+ *   make web              (repository root, once: installs web/ packages)
  *   node tests/browser.mjs
  *
  * The binary name, title and home variable come from termfy.toml, so a

@@ -330,7 +330,7 @@ func RunInit(root string, opts Options) ([]string, error) {
 		}
 	}
 
-	targets := []string{".env.example", ".goreleaser.yaml", "Makefile", "README.md", "CONTRIBUTING.md", "AGENTS.md", filepath.Join("web", "package.json")}
+	targets := []string{".env.example", ".goreleaser.yaml", "Makefile", "README.md", "CONTRIBUTING.md", "AGENTS.md", "CLISPEC.md", filepath.Join("web", "package.json"), filepath.Join("skills", "termfy-app", "SKILL.md")}
 	if !fromTemplate {
 		targets = append(targets, "CHANGELOG.md")
 	}
@@ -372,6 +372,17 @@ func RunInit(root string, opts Options) ([]string, error) {
 			}
 			changed = append(changed, file)
 		}
+	}
+
+	// The binary's own skill follows the binary: skills/termfy-app
+	// becomes skills/<bin>-app (the SKILL.md text was renamed above).
+	appSkillDir := filepath.Join(root, "skills", "termfy-app")
+	if _, err := os.Stat(appSkillDir); err == nil && opts.Name != previous {
+		next := filepath.Join(root, "skills", opts.Name+"-app")
+		if err := os.Rename(appSkillDir, next); err != nil {
+			return changed, err
+		}
+		changed = append(changed, filepath.Join("skills", opts.Name+"-app")+"/")
 	}
 
 	if fromTemplate {

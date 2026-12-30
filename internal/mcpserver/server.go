@@ -38,6 +38,9 @@ type Providers struct {
 	SkillText func(topic string) (string, error)
 	// ServerStatus returns the structured payload of the `server_status` tool.
 	ServerStatus func(ctx context.Context) (any, error)
+	// CLIDocument returns the OpenCLI document of the command registry,
+	// served by GET /api/v1/cli as the user documentation of the CLI.
+	CLIDocument func() any
 	// ExtraTools registers additional tools on every MCP server built with
 	// these providers (used by derived projects and template tests).
 	ExtraTools func(*mcp.Server)

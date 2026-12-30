@@ -6,9 +6,11 @@
  */
 import type {
   AboutResponse,
+  CliDocument,
   ConfigEntry,
   CredentialEntry,
   DocsResponse,
+  McpCatalog,
   OAuthClientListResponse,
   OverviewResponse,
   SessionResponse,
@@ -21,8 +23,10 @@ import type { Scope } from "./api-types";
 
 export type {
   AboutResponse,
+  CliDocument,
   ConfigEntry,
   CredentialEntry,
+  McpCatalog,
   OAuthClientListResponse,
   OverviewResponse,
   SessionResponse,
@@ -79,6 +83,8 @@ export const api = {
   docs: () => request<DocsResponse>("GET", "/api/v1/docs"),
   openapi: () => request<Record<string, unknown>>("GET", "/api/v1/openapi.json"),
   tools: () => request<ToolSummary[]>("GET", "/api/v1/tools"),
+  cli: () => request<CliDocument>("GET", "/api/v1/cli"),
+  mcpCatalog: () => request<McpCatalog>("GET", "/api/v1/mcp"),
   callTool: (name: string, args: Record<string, unknown>) => request<ToolCallResponse>("POST", `/api/v1/tools/${encodeURIComponent(name)}`, args),
   config: () => request<ConfigEntry[]>("GET", "/api/v1/config"),
   setConfig: (key: string, value: string) => request<ConfigEntry>("PUT", "/api/v1/config", { key, value }),

@@ -88,6 +88,25 @@ export function Markdown({ text }: { text: string }) {
       );
       continue;
     }
+    if (/^\s*\|/.test(line)) {
+      // Table rows without a header, when a paragraph splits a table in
+      // the source: render them as a headerless table. Without this branch
+      // the paragraph loop below stalls on them without advancing.
+      const cells = (row: string) => row.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+      const rows: string[][] = [];
+      while (i < lines.length && /^\s*\|/.test(lines[i]!)) {
+        if (!/^\s*\|[\s:|-]+\|\s*$/.test(lines[i]!)) rows.push(cells(lines[i]!));
+        i++;
+      }
+      blocks.push(
+        <div key={key} className="overflow-x-auto rounded-md border border-border">
+          <table className="w-full text-left text-meta">
+            <tbody className="divide-y divide-border">{rows.map((r, ri) => <tr key={ri}>{r.map((c, j) => <td key={j} className="px-3 py-2 align-top">{inline(c, `${key}r${ri}c${j}`)}</td>)}</tr>)}</tbody>
+          </table>
+        </div>,
+      );
+      continue;
+    }
     if (/^\s*([-*]|\d+\.)\s+/.test(line)) {
       const ordered = /^\s*\d+\./.test(line);
       const items: string[] = [];
@@ -112,6 +131,9 @@ export function Markdown({ text }: { text: string }) {
     }
     const para: string[] = [];
     while (i < lines.length && lines[i]!.trim() && !/^(#{1,6}\s|```|>|\s*([-*]|\d+\.)\s+|\s*\|)/.test(lines[i]!)) para.push(lines[i++]!.trim());
+    // Always advance: a block type excluded above but not handled by an
+    // earlier branch must never leave the loop on the same line.
+    if (para.length === 0) para.push(lines[i++]!.trim());
     blocks.push(<p key={key} className="text-pretty">{inline(para.join(" "), key)}</p>);
   }
   return <div className="flex max-w-3xl flex-col gap-3 text-body leading-relaxed">{blocks}</div>;

@@ -4,6 +4,36 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-29
+
+### Adicionado
+
+- Documentação de recursos na web: página `/cli` com todos os comandos,
+  argumentos e opções, gerada de `GET /api/v1/cli` (o documento OpenCLI
+  do registry), e a página Tools listando também os resources e prompts
+  de `GET /api/v1/mcp`. Comando, parâmetro, tool ou rota nova aparece
+  nessas páginas sem editar a web.
+- `skills/termfy-app/SKILL.md`: a skill do próprio binário, que ensina
+  agentes a operá-lo lendo os parâmetros atuais com `--opencli` e
+  `mcp --list`. O `tools/init` renomeia a pasta e o nome para
+  `<bin>-app` ao criar o projeto.
+- `docs/api-binary.md`: passo a passo para transformar a documentação
+  de uma API (ou um `openapi.yaml`) num binário com CLI, MCP e painel,
+  a partir de um prompt.
+- `CLISPEC.md` retroativo com tudo que o binário já tem (commands,
+  telas, MCP, settings e credenciais), gerado do `--opencli` e do
+  `mcp --list`, como documentação e exemplo para projetos derivados.
+  O `tools/init` o renomeia junto com o binário.
+
+### Alterado
+
+- O build do painel (`make web`) roda só com Go: o `tools/webbuild`
+  instala os pacotes de `web/package-lock.json` conferindo o hash de
+  cada tarball, compila o CSS com o Tailwind standalone oficial e o
+  JavaScript com esbuild. `web/bun.lock` e o build em TypeScript
+  saíram; os testes do painel rodam com um shim de `bun:test` sobre o
+  `node --test`.
+
 ## [0.3.1] - 2026-12-29
 
 ### Corrigido

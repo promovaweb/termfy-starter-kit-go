@@ -119,6 +119,38 @@ function RunPanel({ tool, onClose }: { tool: ToolSummary; onClose: () => void })
   );
 }
 
+/** Resources and prompts of the MCP catalog, listed as documentation. */
+function CatalogSections() {
+  const { data } = useLoad(api.mcpCatalog);
+  if (!data) return null;
+  const groups: Array<{ title: string; items: Array<{ name: string; description: string; detail?: string }> }> = [
+    { title: "Resources", items: data.resources.map((r) => ({ name: r.name, description: r.description, detail: r.uri })) },
+    { title: "Prompts", items: data.prompts.map((p) => ({ name: p.name, description: p.description })) },
+  ];
+  return (
+    <div className="flex flex-col gap-6">
+      {groups.map((group) =>
+        group.items.length ? (
+          <section key={group.title} className="flex flex-col gap-3">
+            <h3 className="text-body font-semibold">{group.title}</h3>
+            <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
+              {group.items.map((item) => (
+                <li key={item.name}>
+                  <Card className="flex h-full flex-col gap-2 p-4">
+                    <span className="font-mono text-code font-medium">{item.name}</span>
+                    {item.detail ? <span className="font-mono text-meta text-muted-foreground">{item.detail}</span> : null}
+                    <p className="text-body text-muted-foreground">{item.description}</p>
+                  </Card>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null,
+      )}
+    </div>
+  );
+}
+
 /** Tools page. */
 export function ToolsPage() {
   const { data, error, reload } = useLoad(api.tools);
@@ -166,6 +198,7 @@ export function ToolsPage() {
         </motion.ul>
       )}
       {open ? <RunPanel tool={open} onClose={() => setOpen(null)} /> : null}
+      <CatalogSections />
     </Page>
   );
 }

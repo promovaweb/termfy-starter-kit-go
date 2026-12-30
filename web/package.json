@@ -1,14 +1,13 @@
 {
   "name": "termfy-web",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Embedded web app of the Termfy Starter Kit (Go): the same React panel as the Bun kit, built with Bun and embedded by go:embed.",
   "type": "module",
   "private": true,
   "license": "MIT",
   "scripts": {
-    "build": "bun run scripts/web-build.ts",
-    "test": "bun test tests/console.test.ts",
-    "typecheck": "bunx tsc --noEmit",
+    "build": "go run ../tools/webbuild",
+    "test": "go run ../tools/webbuild test",
     "browser": "node tests/browser.mjs"
   },
   "dependencies": {
@@ -22,12 +21,9 @@
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.4",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "bun-plugin-tailwind": "^0.1.2",
     "playwright": "^1.63.0",
-    "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2"
+    "tailwindcss": "^4.3.5"
   }
 }

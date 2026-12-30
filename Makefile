@@ -42,7 +42,7 @@ docker-down:
 	docker compose down
 
 web:
-	cd web && bun install --frozen-lockfile && bun run build
+	go run ./tools/webbuild
 
 web-check:
 	go run ./tools/checkweb

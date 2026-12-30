@@ -144,6 +144,15 @@ func TestInitRenamesAndStillBuilds(t *testing.T) {
 		t.Fatalf("AGENTS identity/framework wrong:\n%.500s", agents)
 	}
 
+	// The binary's own skill follows the binary name.
+	appSkill := read(t, filepath.Join(dir, "skills", "notes-app", "SKILL.md"))
+	if !strings.Contains(appSkill, "name: notes-app") || !strings.Contains(appSkill, "notes --opencli") {
+		t.Fatalf("app skill not renamed:\n%.400s", appSkill)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "skills", "termfy-app")); !os.IsNotExist(err) {
+		t.Fatalf("skills/termfy-app should be renamed, stat err=%v", err)
+	}
+
 	goBin := filepath.Join(runtime.GOROOT(), "bin", "go")
 	env := append(os.Environ(), "TERMFY_INIT_COPY_TEST=1", "TMPDIR="+os.Getenv("TMPDIR"))
 	if os.Getenv("TMPDIR") == "" {

@@ -144,6 +144,12 @@ func OpenAPIDocument(ctx *Context, tools []ToolSummary) map[string]any {
 		"/api/v1/tools": {
 			"get": {summary: "Every MCP tool with its input JSON Schema.", scope: "read"},
 		},
+		"/api/v1/cli": {
+			"get": {summary: "The CLI documented as an OpenCLI document: every command, argument, option and exit code.", scope: "read"},
+		},
+		"/api/v1/mcp": {
+			"get": {summary: "The MCP catalog: every tool, resource and prompt of the server.", scope: "read"},
+		},
 		"/api/v1/config": {
 			"get": {summary: "Settings keys with effective values.", scope: "read"},
 			"put": {summary: "Set one settings key (text value converted by the schema).", scope: "admin", body: configBodySchema()},

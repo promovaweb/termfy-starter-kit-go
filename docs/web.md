@@ -21,9 +21,9 @@ O formato é o mesmo do kit em Bun. Um usuário ou token criado em um kit funcio
 
 ## Painel embutido
 
-O painel é o mesmo app React do kit em Bun. As fontes ficam em `web/`, com `package.json` e `bun.lock` próprios. Os tipos da API ficam em `web/lib/api-types.ts`. O título, os links, a versão do rodapé e o nome ao lado do logo vêm de `/api/v1/about`, que lê o `termfy.toml`. O `dist/` embutido não guarda a identidade do binário.
+O painel é o mesmo app React do kit em Bun. As fontes ficam em `web/`, com `package.json` e `package-lock.json` próprios. Os tipos da API ficam em `web/lib/api-types.ts`. O título, os links, a versão do rodapé e o nome ao lado do logo vêm de `/api/v1/about`, que lê o `termfy.toml`. O `dist/` embutido não guarda a identidade do binário.
 
-O build de desenvolvimento usa o Bun e grava em `internal/web/dist/`, sem source map:
+O build de desenvolvimento roda só com Go e grava em `internal/web/dist/`, sem source map:
 
 ```bash
 make web
@@ -31,7 +31,7 @@ make web
 
 O resultado é versionado e entra no binário por `go:embed` em `internal/web/embed.go`. Quem cria um projeto a partir do template compila com `go build`, sem Node e sem Bun. O `init` só renomeia o `web/package.json`. Ele não toca no `dist/`, e o projeto criado abre o painel com o próprio nome sem refazer o build.
 
-O build grava um hash das fontes de `web/` no `index.html` gerado. A conferência compara esse hash com as fontes atuais, sem precisar do Bun:
+O `tools/webbuild` instala os pacotes do `package-lock.json` conferindo o hash de cada tarball, compila o CSS com o binário standalone oficial do Tailwind e o JavaScript com esbuild, tudo em Go: nem Bun nem Node entram no build. O build grava um hash das fontes de `web/` no `index.html` gerado. A conferência compara esse hash com as fontes atuais:
 
 ```bash
 make web-check
@@ -39,7 +39,7 @@ make web-check
 
 Ela acusa um `dist/` desatualizado e roda no `make validate` e no CI. Depois de alterar qualquer arquivo de `web/`, rode `make web` e versione o `dist/` novo.
 
-Para trocar o logo, substitua os arquivos de `web/brand/` e rode `make web`. A paleta fica em `web/styles/tokens.css`. Os testes da lógica do console rodam com `bun test` dentro de `web/`. O roteiro de navegador fica em `web/tests/browser.mjs`, fora do `make validate`, e está descrito no fim desta página.
+Para trocar o logo, substitua os arquivos de `web/brand/` e rode `make web`. A paleta fica em `web/styles/tokens.css`. Os testes da lógica do console e do router rodam com `go run ./tools/webbuild test` (esbuild com um shim de `bun:test` sobre o `node --test`). O roteiro de navegador fica em `web/tests/browser.mjs`, fora do `make validate`, e está descrito no fim desta página.
 
 ## Subir o servidor
 
@@ -161,6 +161,8 @@ O valor (`{{bin}}_` seguido de 32 caracteres) aparece uma vez, na criação ou n
 | `GET /api/v1/docs` | `read` | documentação embutida em Markdown |
 | `GET /api/v1/tools` | `read` | tools com o JSON Schema de entrada |
 | `POST /api/v1/tools/<name>` | `read` ou `write` | chama a tool; o corpo é o objeto de argumentos |
+| `GET /api/v1/cli` | `read` | o CLI como documento OpenCLI: comandos, argumentos, opções e códigos de saída |
+| `GET /api/v1/mcp` | `read` | catálogo MCP: tools, resources e prompts |
 | `GET /api/v1/config` | `read` | keys de settings com valores em vigor |
 | `PUT /api/v1/config` | `admin` | grava uma key (`{ key, value }`) |
 | `GET`, `PUT /api/v1/credentials` | `admin` | nomes com valores mascarados; grava uma credencial |
@@ -169,6 +171,8 @@ O valor (`{{bin}}_` seguido de 32 caracteres) aparece uma vez, na criação ou n
 | `DELETE /api/v1/tokens/<id>` | `admin` | revoga um token |
 | `GET /api/v1/oauth/clients` | `admin` | clientes OAuth |
 | `DELETE /api/v1/oauth/clients/<id>` | `admin` | desconecta um cliente |
+
+As páginas `/cli`, `/tools` e `/console` do painel são a documentação de recursos para a pessoa: elas leem `/api/v1/cli`, `/api/v1/mcp` e o OpenAPI, gerados dos registros. Comando, parâmetro, tool ou rota nova aparece nelas sem editar a web; confira a página depois de criar um parâmetro.
 
 Erros respondem `{ "error": { "code", "message", "issues"? } }`. Tokens OAuth valem só em `/mcp`; a API aceita a sessão do navegador ou um token de API.
 
@@ -219,7 +223,8 @@ O roteiro com Playwright sobe o binário compilado em uma pasta temporária e co
 
 ```bash
 make build
-(cd web && bun install && node tests/browser.mjs)
+make web
+(cd web && node tests/browser.mjs)
 ```
 
 O roteiro lê o nome do projeto em `termfy.toml` e usa uma pasta de dados temporária. As capturas vão para uma pasta nova, informada no fim. Troque a pasta com a variável `WEB_CAPTURES` e o binário com `WEB_TEST_BIN`.

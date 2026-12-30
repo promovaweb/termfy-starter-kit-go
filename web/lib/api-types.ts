@@ -175,6 +175,50 @@ export type TokenListResponse = ApiTokenInfo[];
 /** GET /api/v1/oauth/clients */
 export type OAuthClientListResponse = OAuthClientInfo[];
 
+/** One argument of a command or option in the OpenCLI document. */
+export interface CliArgument {
+  name: string;
+  description?: string;
+  required?: boolean;
+  acceptedValues?: string[];
+}
+
+/** One option of a command in the OpenCLI document. */
+export interface CliOption {
+  name: string;
+  aliases?: string[];
+  description: string;
+  recursive?: boolean;
+  /** Value arguments of the option (OpenCLI shape). */
+  arguments?: CliArgument[];
+}
+
+/** One command of the OpenCLI tree (recursive through `commands`). */
+export interface CliCommand {
+  name: string;
+  description: string;
+  arguments?: CliArgument[];
+  options?: CliOption[];
+  commands?: CliCommand[];
+  exitCodes?: Array<{ code: number; name?: string; description: string }>;
+  examples?: string[];
+}
+
+/** GET /api/v1/cli: the CLI as an OpenCLI document, generated from the registry. */
+export interface CliDocument {
+  info: { title: string; version: string; summary: string; description: string };
+  command: CliCommand;
+}
+
+/** GET /api/v1/mcp: the MCP catalog of the server. */
+export interface McpCatalog {
+  name: string;
+  version: string;
+  tools: Array<{ name: string; description: string }>;
+  resources: Array<{ name: string; description: string; uri: string }>;
+  prompts: Array<{ name: string; description: string }>;
+}
+
 /** GET /api/v1/docs: the embedded documentation (`--skill`) as Markdown. */
 export interface DocsResponse {
   markdown: string;
@@ -193,6 +237,8 @@ export interface DocsResponse {
  * | GET    | /api/v1/docs               | read    |
  * | GET    | /api/v1/openapi.json       | public  |
  * | GET    | /api/v1/tools              | read    |
+ * | GET    | /api/v1/cli                | read    |
+ * | GET    | /api/v1/mcp                | read    |
  * | POST   | /api/v1/tools/:name        | read or write (by readOnly) |
  * | GET    | /api/v1/config             | read    |
  * | PUT    | /api/v1/config             | admin   |

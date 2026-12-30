@@ -14,6 +14,11 @@ registradas em `skills-lock.json`. Para setup ou manutenção das skills, use
 `termfy-init` no modo correspondente. Execute os comandos internos pelo
 agente; não transfira esse trabalho ao usuário.
 
+A skill do próprio binário fica em `skills/termfy-app/SKILL.md`: ela ensina
+agentes a operar o binário lendo os parâmetros atuais com `--opencli` e
+`mcp --list`. O `tools/init` renomeia a pasta e o nome para `<bin>-app` ao
+criar o projeto.
+
 Toda cor da TUI vem da paleta do terminal. Use os 16 slots ANSI ou as cores
 padrão de texto e fundo, inclusive em menus, seleção e estados.
 

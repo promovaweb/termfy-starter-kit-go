@@ -16,7 +16,6 @@ repositório. Mantenha uma issue por mudança.
 
 - Go 1.27 ou superior.
 - `make`, `git` e `npx` (só para instalar e atualizar as skills).
-- Bun, só para reconstruir o painel web com `make web`.
 - GoReleaser 2.20.7 para conferir a configuração de release.
 
 ## Rodar em desenvolvimento

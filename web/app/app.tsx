@@ -11,6 +11,7 @@ import { Shell } from "./shell";
 import { SetupPage } from "../pages/setup";
 import { LoginPage } from "../pages/login";
 import { OverviewPage } from "../pages/overview";
+import { CliPage } from "../pages/cli";
 import { ToolsPage } from "../pages/tools";
 import { ConsolePage } from "../pages/console";
 import { TokensPage } from "../pages/tokens";
@@ -71,6 +72,8 @@ export function App() {
     switch (path) {
       case "/":
         return <OverviewPage />;
+      case "/cli":
+        return <CliPage />;
       case "/tools":
         return <ToolsPage />;
       case "/console":

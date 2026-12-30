@@ -384,6 +384,23 @@ func dispatchAPI(w http.ResponseWriter, r *http.Request, ctx *Context, address s
 		WriteJSON(w, http.StatusOK, DocsResponse{Markdown: md})
 		return nil
 
+	case "GET /api/v1/cli":
+		if _, err := RequireScope(r, ctx, auth.ScopeRead); err != nil {
+			return err
+		}
+		if providers.CLIDocument == nil {
+			return &HTTPError{Status: http.StatusNotImplemented, Code: "not_available", Message: "The CLI document is not available in this server."}
+		}
+		WriteJSON(w, http.StatusOK, providers.CLIDocument())
+		return nil
+
+	case "GET /api/v1/mcp":
+		if _, err := RequireScope(r, ctx, auth.ScopeRead); err != nil {
+			return err
+		}
+		WriteJSON(w, http.StatusOK, mcpserver.DescribeServer())
+		return nil
+
 	case "GET /api/v1/tools":
 		if _, err := RequireScope(r, ctx, auth.ScopeRead); err != nil {
 			return err

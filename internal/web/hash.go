@@ -1,11 +1,11 @@
 // Source hash of the web app, shared by the build stamp and the checker.
 //
-// The algorithm matches web/scripts/web-build.ts: every file under web/
+// The algorithm matches tools/webbuild: every file under web/
 // except node_modules/, tests/ and the root package.json, in sorted
 // relative-path order, each fed to SHA-256 as "<path>\0<bytes>\0" with
 // forward slashes in the path. The package name is the binary identity,
 // which tools/init renames without a rebuild, so it stays out of the
-// hash; dependencies are covered by bun.lock.
+// hash; dependencies are covered by package-lock.json.
 package web
 
 import (

@@ -86,7 +86,7 @@ manutenção. O guia do método e o ebook ficam no
 
 ## Requisitos
 
-Go 1.27 ou superior para compilar a partir do código. O Bun só é necessário para reconstruir o painel web com `make web`. Os binários das
+Go 1.27 ou superior para compilar a partir do código, inclusive para reconstruir o painel web com `make web`. Os binários das
 releases não precisam de runtime: são executáveis únicos, sem CGO.
 
 ## Instalação

@@ -26,9 +26,10 @@ tabela de exit codes.
 - [customize-template.md](customize-template.md): usar este repositório como ponto de partida de um novo binário.
 - [release.md](release.md): versão, changelog, tag, GitHub Release e binários.
 - [docker.md](docker.md): distribuição em container, com o Dockerfile, o volume de dados e o compose com Cloudflare Tunnel.
+- [api-binary.md](api-binary.md): como transformar a documentação de uma API (ou um `openapi.yaml`) num binário com CLI, MCP e painel, a partir de um prompt.
 - [opencli.json](opencli.json): descrição OpenCLI gerada por `make opencli`.
 
-O painel web é o app React de `web/`, compilado com Bun em desenvolvimento e embutido no binário em `internal/web/dist/`. Quem usa o template compila com `go build`, sem Node e sem Bun. O `make web-check` acusa um `dist/` desatualizado sem precisar do Bun.
+O painel web é o app React de `web/`, compilado só com Go pelo `tools/webbuild` (esbuild e Tailwind standalone) e embutido no binário em `internal/web/dist/`. Quem usa o template compila com `go build`, sem Node e sem Bun. O `make web-check` acusa um `dist/` desatualizado.
 
 ## Documentação embutida
 

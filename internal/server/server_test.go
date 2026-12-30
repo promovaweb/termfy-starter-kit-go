@@ -48,6 +48,9 @@ func testProviders() mcpserver.Providers {
 		SkillText: func(topic string) (string, error) {
 			return "# Docs\n\nEmbedded documentation.", nil
 		},
+		CLIDocument: func() any {
+			return map[string]any{"command": map[string]any{"name": "termfy"}}
+		},
 	}
 }
 
@@ -272,10 +275,31 @@ func TestSetupSessionTokensMCPAndOAuth(t *testing.T) {
 		t.Fatalf("about tool call missing bin: %+v", callRes)
 	}
 
+	// Resource documentation: the CLI document and the MCP catalog.
+	cliDoc := readJSONMap(t, apiReq(http.MethodGet, "/api/v1/cli", nil, ""))
+	if _, ok := cliDoc["command"]; !ok {
+		t.Fatalf("cli document missing command tree: %+v", cliDoc)
+	}
+	mcpCatalog := readJSONMap(t, apiReq(http.MethodGet, "/api/v1/mcp", nil, ""))
+	for _, key := range []string{"tools", "resources", "prompts"} {
+		if _, ok := mcpCatalog[key]; !ok {
+			t.Fatalf("mcp catalog missing %s: %+v", key, mcpCatalog)
+		}
+	}
+	if r := apiReq(http.MethodGet, "/api/v1/cli", nil, ""); r.StatusCode != 200 {
+		r.Body.Close()
+		t.Fatalf("cli route = %d, want 200", r.StatusCode)
+	}
+
 	openapi := readJSONMap(t, apiReq(http.MethodGet, "/api/v1/openapi.json", nil, ""))
 	paths := openapi["paths"].(map[string]any)
 	if _, ok := paths["/api/v1/tools/about"]; !ok {
 		t.Fatalf("openapi missing /api/v1/tools/about")
+	}
+	for _, p := range []string{"/api/v1/cli", "/api/v1/mcp"} {
+		if _, ok := paths[p]; !ok {
+			t.Fatalf("openapi missing %s", p)
+		}
 	}
 
 	// 5. API tokens: create, list without secret, read vs admin, MCP, revoke
