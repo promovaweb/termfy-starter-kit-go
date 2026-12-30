@@ -23,6 +23,14 @@ em Bun: `linux` e `darwin` em `x64` e `arm64`, e `windows` em `x64`
 arquivo `SHA256SUMS` traz o hash de cada um. A configuração fica em
 `.goreleaser.yaml`.
 
+## Container
+
+Quando o projeto tem `Dockerfile`, a imagem faz parte da publicação:
+construa a partir do commit da release, marque com a versão
+(`docker build -t <bin>:X.Y.Z .`), confira `docker run --rm <bin>:X.Y.Z
+--version` e o `/healthz` do `serve`, conforme a skill `termfy-release`.
+O `docker-compose.yml` com o Cloudflare Tunnel está em `docs/docker.md`.
+
 ## Build local
 
 ```bash

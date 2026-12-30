@@ -4,6 +4,26 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-29
+
+### Adicionado
+
+- Distribuição em container: `Dockerfile` multi-stage com o binário
+  estático e o painel embutido, volume de dados em `TERMFY_HOME`,
+  `.dockerignore`, alvos `make docker-build`, `docker-up` e
+  `docker-down`, e `docs/docker.md`.
+- `docker-compose.yml` com o binário e o Cloudflare Tunnel
+  (`cloudflared`) na mesma rede, sem porta pública no host: o hostname
+  público aponta para o serviço do binário, com o token em variável de
+  ambiente.
+- Prints de todas as telas da TUI e de todas as páginas do painel em
+  `docs/images/`; o README exibe só as telas iniciais.
+
+### Alterado
+
+- Skills do Termfy 0.20.0, que tratam a imagem Docker como artefato da
+  release e explicam o modo web atrás do Cloudflare Tunnel.
+
 ## [0.2.2] - 2026-12-29
 
 ### Adicionado

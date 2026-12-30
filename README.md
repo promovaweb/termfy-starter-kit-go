@@ -103,6 +103,17 @@ termfy --version
 Os nomes seguem o padrão `termfy-<sistema>-<arquitetura>`: `linux` e
 `darwin` em `x64` e `arm64`, e `windows` em `x64`.
 
+Ou rode em container, com o painel web e os dados num volume:
+
+```bash
+make docker-build
+docker run -d --name termfy -p 127.0.0.1:8080:8080 -v termfy-data:/data termfy:local
+```
+
+Para publicar o painel com Cloudflare Tunnel, o `docker-compose.yml` da
+raiz sobe o binário e o `cloudflared` na mesma rede. O passo a passo
+inteiro está em [docs/docker.md](docs/docker.md).
+
 ## Primeiros passos
 
 ```bash

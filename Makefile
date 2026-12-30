@@ -1,6 +1,6 @@
 BIN ?= termfy
 
-.PHONY: dev test test-template vet fmt validate build build-all opencli opencli-check docs-check skills-check agents-check skills-install skills-update init web web-check
+.PHONY: dev test test-template vet fmt validate build build-all opencli opencli-check docs-check skills-check agents-check skills-install skills-update init web web-check docker-build docker-up docker-down
 
 dev:
 	go run . $(ARGS)
@@ -31,6 +31,15 @@ skills-check:
 
 agents-check:
 	go run ./tools/checkagents
+
+docker-build:
+	docker build -t $(BIN):local .
+
+docker-up:
+	docker compose up -d --build
+
+docker-down:
+	docker compose down
 
 web:
 	cd web && bun install --frozen-lockfile && bun run build

@@ -5,7 +5,7 @@
       "source": "promovaweb/termfy",
       "sourceType": "github",
       "skillPath": "skills/termfy/SKILL.md",
-      "computedHash": "5a3115ee778c83e1439a1f97a92c1fa39971666da8f617ca40c481d9a4e0aec3"
+      "computedHash": "f0b107c5978eb67dce58a822e7c0a664ab616c43d90c7fd673ccf365fed70f12"
     },
     "termfy-api": {
       "source": "promovaweb/termfy",
@@ -83,7 +83,7 @@
       "source": "promovaweb/termfy",
       "sourceType": "github",
       "skillPath": "skills/termfy-release/SKILL.md",
-      "computedHash": "d4b0d119d6daaea7cc19f74f738db9153863f96e572890f998dc3ca02bb9d495"
+      "computedHash": "d1fa0c80ab6f1971cfe8822117f9b051229c809e6c3b528498ca66c2784ca782"
     },
     "termfy-review": {
       "source": "promovaweb/termfy",
@@ -113,7 +113,7 @@
       "source": "promovaweb/termfy",
       "sourceType": "github",
       "skillPath": "skills/termfy-web/SKILL.md",
-      "computedHash": "ad1eba29d3f03671f00d70aab6d83cc30a1b1b49fe94635db6bf2a92e16ed806"
+      "computedHash": "ea7f21c1170f9704a25c49b996d96ab2ef7492e61698889d8961dc6c5c76ace4"
     }
   }
 }

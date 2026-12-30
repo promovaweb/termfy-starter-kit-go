@@ -1,0 +1,43 @@
+# Termfy + Cloudflare Tunnel on the same network.
+#
+# 1. Create a tunnel in Cloudflare Zero Trust and route a public hostname
+#    to http://termfy:8080 (the service name below).
+# 2. Put the tunnel token in a .env file next to this one:
+#      CLOUDFLARE_TUNNEL_TOKEN=<token>
+# 3. docker compose up -d --build
+# 4. Point the binary at the public address (once):
+#      docker compose exec termfy /termfy config set server.public_url https://<hostname>
+#      docker compose exec termfy /termfy config set server.trust_proxy true
+#      docker compose restart termfy
+#
+# The binary publishes no public port: locally it answers only on
+# 127.0.0.1:8080, and the internet reaches it through the tunnel.
+# See docs/docker.md.
+
+services:
+  termfy:
+    build: .
+    image: termfy:local
+    container_name: termfy
+    restart: unless-stopped
+    environment:
+      TERMFY_HOME: /data
+    volumes:
+      - termfy-data:/data
+    expose:
+      - "8080"
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: termfy-tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?set CLOUDFLARE_TUNNEL_TOKEN in .env}
+    depends_on:
+      - termfy
+
+volumes:
+  termfy-data:
