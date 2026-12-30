@@ -4,6 +4,14 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-29
+
+### Alterado
+
+- A página Docs do painel não repete mais as options, os commands e a
+  tabela de exit codes, que têm páginas próprias (CLI e Exit codes).
+  `--skill` e `GET /api/v1/docs` continuam com o texto completo.
+
 ## [0.5.0] - 2026-12-29
 
 ### Adicionado

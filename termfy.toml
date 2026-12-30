@@ -3,7 +3,7 @@
 stack = "go"
 bin = "termfy"
 title = "Termfy"
-version = "0.5.0"
+version = "0.5.1"
 description = "CLI, TUI, MCP and web server skeleton in Go, with the Termfy framework skills installed."
 author = "Promovaweb"
 site = "https://promovaweb.com"

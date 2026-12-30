@@ -39,7 +39,7 @@ make web-check
 
 Ela acusa um `dist/` desatualizado e roda no `make validate` e no CI. Depois de alterar qualquer arquivo de `web/`, rode `make web` e versione o `dist/` novo.
 
-Para trocar o logo, substitua os arquivos de `web/brand/` e rode `make web`. A paleta fica em `web/styles/tokens.css`. Os testes da lógica do console e do router rodam com `go run ./tools/webbuild test` (esbuild com um shim de `bun:test` sobre o `node --test`). O roteiro de navegador fica em `web/tests/browser.mjs`, fora do `make validate`, e está descrito no fim desta página.
+Para trocar o logo, substitua os arquivos de `web/brand/` e rode `make web`. A paleta fica em `web/styles/tokens.css`. Os testes da lógica do console, do router e da página Docs rodam com `go run ./tools/webbuild test` (esbuild com um shim de `bun:test` sobre o `node --test`). O roteiro de navegador fica em `web/tests/browser.mjs`, fora do `make validate`, e está descrito no fim desta página.
 
 ## Subir o servidor
 
@@ -173,6 +173,8 @@ O valor (`{{bin}}_` seguido de 32 caracteres) aparece uma vez, na criação ou n
 | `DELETE /api/v1/oauth/clients/<id>` | `admin` | desconecta um cliente |
 
 As páginas `/cli`, `/exit-codes`, `/tools` e `/console` do painel são a documentação de recursos para a pessoa: elas leem `/api/v1/cli`, `/api/v1/mcp` e o OpenAPI, gerados dos registros. Comando, parâmetro, tool ou rota nova aparece nelas sem editar a web; confira a página depois de criar um parâmetro.
+
+A página `/docs` mostra os guias sem repetir essas páginas: `web/lib/panel-docs.ts` tira as seções de options, de commands e a referência gerada, que estão em `/cli`, e troca a tabela de exit codes por um link. `--skill` e `GET /api/v1/docs` continuam com o texto completo. Ao renomear uma dessas seções em `docs/`, atualize o nome no arquivo.
 
 Erros respondem `{ "error": { "code", "message", "issues"? } }`. Tokens OAuth valem só em `/mcp`; a API aceita a sessão do navegador ou um token de API.
 
