@@ -146,19 +146,63 @@ try {
   await assertNoOverflow(page, "overview after setup");
 
   // ------------------------------------------------------------ tokens
+  // Guided creation (spec 0005): pick the use, check the suggested access,
+  // then copy and test the generated key. Closing without copying asks first.
+  await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: base }).catch(() => undefined);
+  const createGuidedToken = async (prefix, useName, typedName) => {
+    await page.getByRole("button", { name: "New token" }).first().click();
+    await page.getByRole("heading", { name: "New token" }).waitFor();
+    await page.waitForTimeout(350);
+    await shot(`${prefix}-where.png`);
+    await page.getByText(useName, { exact: true }).click();
+    await page.getByLabel("Name", { exact: true }).waitFor();
+    await page.waitForTimeout(350);
+    await shot(`${prefix}-access.png`);
+    const suggested = await page.locator("#token-name").inputValue();
+    if (typedName) await page.fill("#token-name", typedName);
+    await page.getByRole("button", { name: "Create token" }).click();
+    const finalName = typedName || suggested;
+    await page.getByRole("heading", { name: `"${finalName}" is ready` }).waitFor();
+    const tokenText = (await page.locator("pre").first().innerText()).trim();
+    check(`guided token is shown once (${prefix})`, /^[a-z][a-z0-9-]*_[A-Za-z0-9]+/.test(tokenText), tokenText.slice(0, 12));
+    await page.waitForTimeout(350);
+    await shot(`${prefix}-connect.png`);
+    return { tokenText, finalName };
+  };
   await page.getByRole("link", { name: "API tokens", exact: true }).click();
   await page.getByRole("heading", { name: "API tokens" }).waitFor();
-  await page.getByRole("button", { name: "New token" }).first().click();
-  await page.getByRole("heading", { name: "New API token" }).waitFor();
-  await page.fill("#token-name", "browser-e2e");
-  await page.getByRole("button", { name: "Create token" }).click();
-  await page.getByRole("heading", { name: "Token created" }).waitFor();
-  const tokenText = await page.locator("span.select-all").first().innerText();
-  check("token is shown once after creation", /^[a-z][a-z0-9-]*_[A-Za-z0-9]+/.test(tokenText.trim()), tokenText.slice(0, 12));
-  await shot("02-token-created-1440-light.png");
+  const first = await createGuidedToken("02-token-1440-light", "n8n", "browser-e2e");
+  // Close without copying: the dialog asks before losing the key.
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("heading", { name: "Close without copying the key?" }).waitFor();
+  check("closing without copying asks for confirmation", true);
+  await page.getByRole("button", { name: "Go back to the key" }).click();
+  await page.getByRole("button", { name: "Copy API token" }).click();
+  await page.getByRole("button", { name: "Test the key" }).click();
+  await page.getByText(/The key works\. It can see \d+ tools?\./).first().waitFor();
+  check("guided token passes the MCP test", true);
   await page.getByRole("button", { name: "Done" }).click();
   await page.getByRole("cell", { name: "browser-e2e" }).waitFor();
   check("token is listed after creation", true);
+  // Same three steps in the dark theme at 1440 px.
+  await page.evaluate(() => localStorage.setItem("web.theme", "dark"));
+  await page.reload();
+  await page.getByRole("heading", { name: "API tokens" }).waitFor();
+  await createGuidedToken("02-token-1440-dark", "Claude Code");
+  await page.getByRole("button", { name: "Copy API token" }).click();
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("cell", { name: "claude-code" }).waitFor();
+  // And at 360x640, where the dialog scrolls inside and keeps its buttons.
+  await page.evaluate(() => localStorage.setItem("web.theme", "light"));
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.reload();
+  await page.getByRole("heading", { name: "API tokens" }).waitFor();
+  await createGuidedToken("02-token-360", "Something else", "phone-e2e");
+  await assertNoOverflow(page, "token connect 360px");
+  await page.getByRole("button", { name: "Copy API token" }).click();
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("list", { name: "API tokens" }).getByText("phone-e2e", { exact: true }).waitFor();
+  await page.setViewportSize({ width: 1440, height: 900 });
 
   // ------------------------------------------------------------- tools
   await page.getByRole("link", { name: "Tools", exact: true }).click();

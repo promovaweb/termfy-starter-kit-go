@@ -72,6 +72,53 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   return data as T;
 }
 
+/** Result of testing a fresh token against `/mcp` with the token alone. */
+export type TestTokenResult = { ok: true; toolCount: number } | { ok: false; status: number; message: string };
+
+/**
+ * Tests a token the way a client uses it: `tools/list` over POST `/mcp`
+ * with only the bearer token (`credentials: "omit"`, never the browser
+ * session). The server answers JSON; an event stream is read the same way,
+ * taking the JSON-RPC message from its `data:` lines.
+ */
+export async function testToken(token: string): Promise<TestTokenResult> {
+  let response: Response;
+  try {
+    response = await fetch("/mcp", {
+      method: "POST",
+      credentials: "omit",
+      headers: { "content-type": "application/json", accept: "application/json, text/event-stream", authorization: `Bearer ${token}` },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }),
+    });
+  } catch {
+    return { ok: false, status: 0, message: "The server did not answer." };
+  }
+  const raw = await response.text().catch(() => "");
+  let data: unknown = null;
+  const type = response.headers.get("content-type") ?? "";
+  if (type.includes("text/event-stream")) {
+    for (const line of raw.split(/\r?\n/)) {
+      if (!line.startsWith("data:")) continue;
+      try {
+        data = JSON.parse(line.slice(5).trim());
+      } catch {
+        // Keep the last parseable message.
+      }
+    }
+  } else {
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      data = null;
+    }
+  }
+  const body = (data ?? {}) as { result?: { tools?: unknown[] }; error?: { message?: string } | string };
+  if (response.ok && Array.isArray(body.result?.tools)) return { ok: true, toolCount: body.result.tools.length };
+  const rpcMessage = typeof body.error === "string" ? body.error : body.error?.message;
+  const message = rpcMessage ?? (response.status === 401 ? "The key was not accepted." : response.status === 403 ? "The key has no MCP access." : `The server answered ${response.status}.`);
+  return { ok: false, status: response.status, message };
+}
+
 /** Calls of the API used by the pages. */
 export const api = {
   session: () => request<SessionResponse>("GET", "/api/v1/session"),
@@ -94,6 +141,7 @@ export const api = {
   tokens: () => request<TokenListResponse>("GET", "/api/v1/tokens"),
   createToken: (name: string, scopes: Scope[], expiresAt: string | null) => request<TokenCreateResponse>("POST", "/api/v1/tokens", { name, scopes, expiresAt }),
   revokeToken: (id: string) => request<void>("DELETE", `/api/v1/tokens/${encodeURIComponent(id)}`),
+  testToken,
   oauthClients: () => request<OAuthClientListResponse>("GET", "/api/v1/oauth/clients"),
   revokeOAuthClient: (id: string) => request<void>("DELETE", `/api/v1/oauth/clients/${encodeURIComponent(id)}`),
   consentRequest: (id: string) =>

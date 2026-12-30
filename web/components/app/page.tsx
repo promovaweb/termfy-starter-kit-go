@@ -8,6 +8,7 @@ import { motion } from "motion/react";
 import { Check, CircleAlert, Copy, RotateCw } from "lucide-react";
 import { Button } from "../ui/button";
 import { routeTransition } from "../../lib/motion";
+import { copyText } from "../../lib/clipboard";
 import { cn } from "../../lib/utils";
 import { toast } from "./toast";
 
@@ -69,7 +70,7 @@ export function CopyField({ value, label, mono = true }: { value: string; label:
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(value);
+      await copyText(value);
       setCopied(true);
       toast(`${label} copied`, "ok");
       setTimeout(() => setCopied(false), 1600);

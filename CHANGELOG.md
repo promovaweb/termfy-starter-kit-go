@@ -4,6 +4,22 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-30
+
+### Adicionado
+
+- Criação de API tokens guiada pelo uso no painel: a pessoa escolhe onde
+  vai usar a chave (Claude Code, Codex, n8n, script ou CI, ou outro
+  cliente), dá o nome e confere o nível de acesso e a validade sugeridos.
+  A chave gerada aparece uma única vez, ao lado da configuração pronta do
+  cliente e do botão `Test the key`, que faz uma chamada a `/mcp`.
+- Fechar a janela sem copiar a chave pede confirmação.
+
+### Corrigido
+
+- Os botões de copiar do painel funcionam também quando o endereço é HTTP
+  sem TLS, como o de uma rede local.
+
 ## [0.5.1] - 2026-12-29
 
 ### Alterado

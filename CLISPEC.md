@@ -99,7 +99,7 @@ Toda a árvore aceita as options globais do registry (`--help`, `--version`,
 | CLI | web | todos os commands, argumentos e options, gerados de `/api/v1/cli` |
 | Tools | web | tools executáveis e, ao fim, resources e prompts de `/api/v1/mcp` |
 | API console | web | as rotas de `/api/v1` para testar com a sessão |
-| API tokens | web | tokens de API com escopos e validade |
+| API tokens | web | tokens de API com escopos e validade, com criação guiada pelo uso |
 | Connected apps | web | clientes OAuth conectados |
 
 ### MCP
@@ -135,8 +135,9 @@ nomes (`<servico>.<campo>`).
 
 ## Specs
 
-Specs retroativas, registradas a partir das releases (o detalhamento de
-cada uma está no `CHANGELOG.md`):
+As specs 0001 a 0004 são retroativas, registradas a partir das releases (o
+detalhamento de cada uma está no `CHANGELOG.md`). Da 0005 em diante, cada
+uma tem o próprio arquivo em `specs/`:
 
 | Spec | Entrega | Status |
 | --- | --- | --- |
@@ -144,6 +145,7 @@ cada uma está no `CHANGELOG.md`):
 | 0002-web | Modo web com painel, API, OAuth e MCP por HTTP (0.2.0) | done |
 | 0003-docker | Distribuição em Docker com Cloudflare Tunnel (0.3.0) | done |
 | 0004-recursos-web | Build do painel em Go, páginas de recursos e skill do binário (0.4.0) | done |
+| [0005-guided-api-tokens](specs/0005-guided-api-tokens.md) | Criação de API tokens guiada pelo uso no painel (0.6.0) | done |
 
 ## Notes
 
@@ -151,3 +153,5 @@ cada uma está no `CHANGELOG.md`):
   `mcp --list` e das páginas do painel da 0.4.0, para documentar a base e
   servir de exemplo. Evoluções novas entram como specs em `specs/` antes
   do código, pelo ciclo da `termfy-spec`.
+- 2026-12-30: spec 0005 entregue na 0.6.0. A criação de API tokens do painel
+  parte do lugar onde a chave será usada e termina com a configuração pronta.

@@ -141,6 +141,8 @@ Todo cliente é público. O código de autorização vale 60 segundos e uma vez.
 
 O valor (`{{bin}}_` seguido de 32 caracteres) aparece uma vez, na criação ou na rotação. O cofre guarda só o SHA-256. Envie como `Authorization: Bearer <token>`.
 
+No painel, o botão `New token` da página `/tokens` abre a criação guiada pelo uso: a pessoa escolhe onde vai usar a chave (Claude Code, Codex, n8n, script ou CI, ou outro cliente), confere o nome que ela mesma dá, o nível de acesso e a validade já sugeridos, e termina com a chave gerada pelo sistema, exibida uma única vez, ao lado da configuração pronta do cliente e do teste da chave em `/mcp`. Fechar sem copiar pede confirmação, porque a chave não volta a aparecer.
+
 ## MCP por HTTP
 
 `/mcp` responde ao transporte Streamable HTTP sem sessão: cada `POST` monta um servidor com as mesmas tools, resources e prompts do modo stdio e responde em JSON. `GET` e `DELETE` respondem 405. Sem token, a resposta é 401 com `WWW-Authenticate` apontando para os metadados do recurso.
