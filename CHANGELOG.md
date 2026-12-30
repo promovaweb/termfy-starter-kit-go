@@ -4,6 +4,14 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-29
+
+### Corrigido
+
+- O print da tela About da TUI (`docs/images/tui-about.png`) saía
+  quebrado, com as sequências de link do terminal vazando como texto.
+  Print refeito; os demais prints foram recapturados nesta versão.
+
 ## [0.3.0] - 2026-12-29
 
 ### Adicionado
