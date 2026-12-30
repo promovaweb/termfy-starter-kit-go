@@ -133,13 +133,53 @@ Você cola a documentação de um sistema (ou o `openapi.yaml` dele) num
 prompt e o agente monta o resto: lê a documentação, mostra a proposta de
 commands por recurso, grava o `CLISPEC.md` e as specs, implementa o
 client HTTP com a credencial no cofre e cria os commands de CLI com as
-tools MCP espelhadas. Um prompt basta:
+tools MCP e as rotas da API HTTP. Um prompt basta, chamando a skill
+`termfy`, que coordena as outras. Abra o projeto criado pelo template e
+rode o exemplo do seu agente:
 
-```text
-Crie um binário chamado `loja` a partir do openapi.yaml em docs/api/.
-Quero consultar pedidos e clientes pela CLI e pelo MCP, com o token
-guardado no cofre. Comece pelos recursos de leitura.
+### Claude Code
+
+```bash
+claude '/termfy Crie um binário chamado loja a partir do openapi.yaml em docs/api/.
+Quero consultar pedidos e clientes pela CLI, pelo MCP e pela API HTTP do
+binário, com o token guardado no cofre. Comece pelos recursos de leitura.'
 ```
+
+### Codex
+
+```bash
+codex '$termfy Crie um binário chamado loja a partir do openapi.yaml em docs/api/.
+Quero consultar pedidos e clientes pela CLI, pelo MCP e pela API HTTP do
+binário, com o token guardado no cofre. Comece pelos recursos de leitura.'
+```
+
+### Antigravity
+
+```bash
+agy -i '/termfy Crie um binário chamado loja a partir do openapi.yaml em docs/api/.
+Quero consultar pedidos e clientes pela CLI, pelo MCP e pela API HTTP do
+binário, com o token guardado no cofre. Comece pelos recursos de leitura.'
+```
+
+### Muse Code
+
+```bash
+muse 'Use a skill termfy. Crie um binário chamado loja a partir do openapi.yaml em docs/api/.
+Quero consultar pedidos e clientes pela CLI, pelo MCP e pela API HTTP do
+binário, com o token guardado no cofre. Comece pelos recursos de leitura.'
+```
+
+### A sua própria API
+
+O binário que você cria também é uma API. Com `loja serve`, cada tool vira
+uma rota em `/api/v1`, protegida pelos API tokens do painel, e você pode
+pedir rotas suas:
+
+| Você quer | Como fica |
+| --- | --- |
+| chamar uma tool por HTTP | `POST /api/v1/tools/orders_list`, criada junto com a tool |
+| uma rota sua, com outro formato ou juntando dados | peça ao agente, por exemplo `GET /api/v1/orders/late` |
+| importar a API em outro sistema | `GET /api/v1/openapi.json`, com as tools e as rotas próprias |
 
 Os recursos novos aparecem sozinhos na documentação do painel web: os
 commands em `/cli`, as tools, resources e prompts em `/tools`, as rotas

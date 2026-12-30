@@ -2,10 +2,10 @@
 
 Este guia leva você da documentação de um sistema (ou do `openapi.yaml`
 dele) a um binário pronto, com commands de CLI por recurso, tools MCP,
-o client HTTP com a credencial no cofre e a documentação dos recursos
-no painel web. Quem executa é o seu agente de código, pelas skills
+uma API HTTP própria, o client HTTP com a credencial no cofre e a
+documentação dos recursos no painel web. Quem executa é o seu agente de código, pelas skills
 `termfy-api-import`, `termfy-api` e `termfy-command-set`, coordenadas
-pela skill `termfy`. Você aprova dois momentos: a proposta de commands
+pela skill `termfy`, que é a única que você chama. Você aprova dois momentos: a proposta de commands
 e a conferência antes da release.
 
 ## Antes de começar
@@ -20,14 +20,46 @@ e a conferência antes da release.
 
 ## Passo 1: crie o projeto e cole o prompt
 
-Crie o repositório pelo template e abra no seu agente. Um prompt basta;
-ajuste o nome do binário, a fonte e o recorte:
+Crie o repositório pelo template e abra um terminal na pasta dele. Um
+prompt basta, chamando a skill `termfy`; ajuste o nome do binário, a fonte
+e o recorte. Cada agente chama a skill de um jeito:
 
-```text
-Crie um binário chamado `loja` a partir do openapi.yaml em docs/api/.
-Quero consultar pedidos e clientes pela CLI e pelo MCP, com o token
-guardado no cofre. Comece pelos recursos de leitura.
+### Claude Code
+
+```bash
+claude '/termfy Crie um binário chamado loja a partir do openapi.yaml em docs/api/.
+Quero consultar pedidos e clientes pela CLI, pelo MCP e pela API HTTP do
+binário, com o token guardado no cofre. Comece pelos recursos de leitura.'
 ```
+
+### Codex
+
+```bash
+codex '$termfy Crie um binário chamado loja a partir do openapi.yaml em docs/api/.
+Quero consultar pedidos e clientes pela CLI, pelo MCP e pela API HTTP do
+binário, com o token guardado no cofre. Comece pelos recursos de leitura.'
+```
+
+### Antigravity
+
+```bash
+agy -i '/termfy Crie um binário chamado loja a partir do openapi.yaml em docs/api/.
+Quero consultar pedidos e clientes pela CLI, pelo MCP e pela API HTTP do
+binário, com o token guardado no cofre. Comece pelos recursos de leitura.'
+```
+
+### Muse Code
+
+```bash
+muse 'Use a skill termfy. Crie um binário chamado loja a partir do openapi.yaml em docs/api/.
+Quero consultar pedidos e clientes pela CLI, pelo MCP e pela API HTTP do
+binário, com o token guardado no cofre. Comece pelos recursos de leitura.'
+```
+
+As aspas simples importam: com aspas duplas, o shell trocaria `$termfy` por
+uma variável vazia. Com o agente já aberto, cole só o que está entre as
+aspas. No Muse Code e no Antigravity, aceite o diálogo de confiança da
+pasta, porque sem ele as skills do projeto não são carregadas.
 
 ## Passo 2: confira a leitura da documentação
 
@@ -50,7 +82,7 @@ aprova, corta ou renomeia:
 | Na API | No binário |
 | --- | --- |
 | Recurso (`/orders`) | Grupo de commands (`orders`) |
-| `GET /orders` | `orders list` e a tool `orders_list` |
+| `GET /orders` | `orders list`, a tool `orders_list` e a rota `POST /api/v1/tools/orders_list` |
 | `GET /orders/{id}` | `orders show <id>` (argumento obrigatório) |
 | `POST /orders` | `orders create` com `--campo valor` ou `--input arquivo.json` |
 | Query (`page_size`) | Option `--page-size`, com padrão e valores da doc |
@@ -106,7 +138,34 @@ No painel, confira `/cli` (cada command com argumentos e opções),
 rotas da API). Command ou parâmetro que não aparece nessas páginas está
 sem `description` no registro ou fora dele.
 
-## Passo 7: teste e publique
+## Passo 7: ajuste a API do seu binário
+
+O binário também é uma API HTTP. Com `loja serve`, toda tool já responde em
+`/api/v1/tools/<nome>` com um API token do painel:
+
+```bash
+curl -X POST http://127.0.0.1:<porta>/api/v1/tools/orders_list \
+  -H "Authorization: Bearer $LOJA_TOKEN" \
+  -H 'Content-Type: application/json' -d '{}'
+```
+
+Quando outro sistema precisar de um endereço, formato ou combinação de
+dados diferente, peça uma rota sua. A skill `termfy` registra o pedido numa
+spec e a `termfy-web` cria a rota com o scope de acesso, o teste e a
+descrição no OpenAPI:
+
+```text
+Crie a rota GET /api/v1/orders/late, que devolve os pedidos atrasados com
+o nome e o telefone do cliente. Scope de leitura.
+```
+
+| Você quer | Como fica |
+| --- | --- |
+| chamar uma tool por HTTP | `POST /api/v1/tools/orders_list`, criada junto com a tool |
+| uma rota sua, com outro formato ou juntando dados | peça ao agente, por exemplo `GET /api/v1/orders/late` |
+| importar a API em outro sistema | `GET /api/v1/openapi.json`, com as tools e as rotas próprias |
+
+## Passo 8: teste e publique
 
 ```bash
 make validate

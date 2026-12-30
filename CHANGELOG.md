@@ -4,6 +4,16 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-30
+
+### Alterado
+
+- O exemplo de criar um binário para uma API, no README e em
+  `docs/api-binary.md`, chama a skill `termfy` e traz o comando de cada
+  agente: Claude Code, Codex, Antigravity e Muse Code.
+- O guia mostra que o binário também é uma API HTTP: cada tool vira uma
+  rota em `/api/v1` e a pessoa pode pedir rotas próprias.
+
 ## [0.6.0] - 2026-12-30
 
 ### Adicionado
