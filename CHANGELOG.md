@@ -4,6 +4,14 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-29
+
+### Adicionado
+
+- Página `/exit-codes` no painel web com a tabela fixa de códigos de
+  saída (código, nome e quando acontece), gerada do mesmo documento
+  OpenCLI da página `/cli`.
+
 ## [0.4.1] - 2026-12-29
 
 ### Adicionado

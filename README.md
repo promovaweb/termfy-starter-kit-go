@@ -127,6 +127,26 @@ termfy
 Sem argumentos em um terminal interativo, o binário abre a TUI com as abas
 Overview, Settings, Credentials, Docs, About, Server e Access.
 
+## Criar um binário para uma API
+
+Você cola a documentação de um sistema (ou o `openapi.yaml` dele) num
+prompt e o agente monta o resto: lê a documentação, mostra a proposta de
+commands por recurso, grava o `CLISPEC.md` e as specs, implementa o
+client HTTP com a credencial no cofre e cria os commands de CLI com as
+tools MCP espelhadas. Um prompt basta:
+
+```text
+Crie um binário chamado `loja` a partir do openapi.yaml em docs/api/.
+Quero consultar pedidos e clientes pela CLI e pelo MCP, com o token
+guardado no cofre. Comece pelos recursos de leitura.
+```
+
+Os recursos novos aparecem sozinhos na documentação do painel web: os
+commands em `/cli`, as tools, resources e prompts em `/tools`, as rotas
+em `/console` e os códigos de saída em `/exit-codes`. O passo a passo
+completo, com o que aprovar em cada etapa, está em
+[docs/api-binary.md](docs/api-binary.md).
+
 ## Commands
 
 | Command | Função |

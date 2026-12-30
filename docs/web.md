@@ -172,7 +172,7 @@ O valor (`{{bin}}_` seguido de 32 caracteres) aparece uma vez, na criação ou n
 | `GET /api/v1/oauth/clients` | `admin` | clientes OAuth |
 | `DELETE /api/v1/oauth/clients/<id>` | `admin` | desconecta um cliente |
 
-As páginas `/cli`, `/tools` e `/console` do painel são a documentação de recursos para a pessoa: elas leem `/api/v1/cli`, `/api/v1/mcp` e o OpenAPI, gerados dos registros. Comando, parâmetro, tool ou rota nova aparece nelas sem editar a web; confira a página depois de criar um parâmetro.
+As páginas `/cli`, `/exit-codes`, `/tools` e `/console` do painel são a documentação de recursos para a pessoa: elas leem `/api/v1/cli`, `/api/v1/mcp` e o OpenAPI, gerados dos registros. Comando, parâmetro, tool ou rota nova aparece nelas sem editar a web; confira a página depois de criar um parâmetro.
 
 Erros respondem `{ "error": { "code", "message", "issues"? } }`. Tokens OAuth valem só em `/mcp`; a API aceita a sessão do navegador ou um token de API.
 
