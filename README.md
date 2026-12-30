@@ -57,6 +57,14 @@ interface no formato [OpenCLI](https://opencli.org); o MCP usa o
 
 O modo web entrega o painel embutido, a API em `/api/v1`, o MCP por Streamable HTTP em `/mcp` e o OAuth 2.1 para o ChatGPT e o claude.ai. O painel é o app React de `web/`, embutido no binário. Quem usa o template compila com `go build`, sem Node e sem Bun.
 
+A TUI, que abre com `termfy` sem argumentos:
+
+![TUI do Termfy Starter Kit em Go: aba Overview com o menu de abas, o ambiente e o estado](docs/images/tui-overview.png)
+
+O painel web, que abre com `termfy serve`:
+
+![Painel web do Termfy Starter Kit em Go: página Overview com as tools, o endereço MCP e a saúde do binário](docs/images/web-overview.png)
+
 Todo o código é em inglês: arquivos, identificadores, comentários, mensagens,
 commands, options, keys e campos do `--json`. A documentação é em português.
 

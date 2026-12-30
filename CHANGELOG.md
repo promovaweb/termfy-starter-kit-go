@@ -4,6 +4,17 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-29
+
+### Adicionado
+
+- Prints da TUI e do painel web na home do README, em `docs/images/`.
+
+### Corrigido
+
+- O ícone do painel (`web/brand/icon.svg`) traz o branding completo, com
+  `role="img"`, `aria-label` e `<title>`, igual ao do kit em Bun.
+
 ## [0.2.1] - 2026-12-29
 
 ### Segurança
