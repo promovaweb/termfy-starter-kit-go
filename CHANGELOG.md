@@ -4,6 +4,16 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-29
+
+### Adicionado
+
+- `docs/customize-template.md` e o `CONTRIBUTING.md` documentam a
+  gestão das skills do framework com o `npx skills` (`add`, `list`,
+  `update`), que os alvos `skills-install` e `skills-update` chamam.
+  A skill do próprio binário (`skills/<bin>-app`) é do projeto e não
+  entra nesse fluxo.
+
 ## [0.4.0] - 2026-12-29
 
 ### Adicionado

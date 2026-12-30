@@ -92,6 +92,9 @@ make skills-install
 make skills-update
 ```
 
+Os dois alvos chamam o `npx skills` (`add` e `update`); nunca copie
+skills à mão. `npx -y skills list` mostra as instaladas.
+
 A conferência `make skills-check` exige `stack = "go"` no `termfy.toml` e
 lê a compatibilidade em `references/go/guide.md` quando ele existe. Ela
 nunca instala skills.

@@ -1,6 +1,6 @@
 {
   "name": "termfy-web",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Embedded web app of the Termfy Starter Kit (Go): the same React panel as the Bun kit, built with Bun and embedded by go:embed.",
   "type": "module",
   "private": true,

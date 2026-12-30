@@ -96,3 +96,20 @@ Para atualizar ou reparar as skills, use `termfy-init` no modo de
 manutenção. O agente executa os comandos internos e confere a instalação,
 os links dos agentes e a compatibilidade. As instruções são alteradas no
 framework e distribuídas para os projetos derivados.
+
+### Gerenciar com `npx skills`
+
+As skills do framework são instaladas e gerenciadas com o CLI
+[`skills`](https://www.npmjs.com/package/skills), nunca copiando arquivos
+à mão. Os alvos do Makefile embrulham estes comandos:
+
+```bash
+npx -y skills add https://github.com/promovaweb/termfy -y -a universal -a claude-code -a codex -a antigravity-cli -a opencode -a cursor -a gemini-cli
+npx -y skills list
+npx -y skills update -y -p
+```
+
+O `add` grava `.agents/skills/` e o `skills-lock.json`; o `update` traz a
+versão mais nova do framework para os agentes listados. Depois de mexer,
+rode `make skills-check` e `make agents-check`. A skill do próprio
+binário, em `skills/<bin>-app`, é do projeto e não entra nesse fluxo.

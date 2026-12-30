@@ -7,8 +7,10 @@ description: Ensina o agente a operar este binário (termfy) pelo CLI e pelo MCP
 
 Esta skill é a skill do próprio binário. Ela nasce `termfy-app` no
 template; quando o projeto é criado, o `tools/init` renomeia a pasta e o
-`name` para `<bin>-app`. Não decore comandos: o registro do binário muda
-a cada feature, e esta skill lê a forma atual antes de agir.
+`name` para `<bin>-app`. Ela é do projeto, versionada com ele: não entra
+no `npx skills`, que instala e atualiza as skills do framework Termfy.
+Não decore comandos: o registro do binário muda a cada feature, e esta
+skill lê a forma atual antes de agir.
 
 ## Leia os parâmetros na hora (sempre)
 
