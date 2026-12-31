@@ -4,6 +4,13 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-31
+
+### Alterado
+
+- O README ganha a seção "Apoio", com as empresas que apoiam a Promovaweb:
+  StayCloud e Orkesio.
+
 ## [0.6.1] - 2026-12-30
 
 ### Alterado
