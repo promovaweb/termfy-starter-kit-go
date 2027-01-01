@@ -315,6 +315,20 @@ About da TUI. O `init` herda a lista; `--no-links` grava a lista vazia.
 | [BurntSushi TOML](https://github.com/BurntSushi/toml) | leitura e escrita de TOML |
 | [modernc.org/sqlite](https://modernc.org/sqlite) | SQLite em Go puro, só nos stubs de banco |
 
+<!-- template-only:start -->
+<!-- colaboracao:inicio -->
+## Colabore
+
+Não recebemos pull requests neste repositório. Se você encontrou um erro, teve uma ideia ou quer propor uma melhoria, copie a frase abaixo e cole no seu agente de IA para abrir uma issue:
+
+```text
+Leia https://raw.githubusercontent.com/promovaweb/termfy-starter-kit-go/main/CONTRIBUTING.md e abra para mim uma issue no repositório promovaweb/termfy-starter-kit-go. O que eu quero contar: <escreva aqui o erro, a ideia ou a melhoria, do seu jeito>
+```
+
+Prefere escrever direto pelo navegador? [Abra uma issue no GitHub](https://github.com/promovaweb/termfy-starter-kit-go/issues/new/choose).
+<!-- colaboracao:fim -->
+<!-- template-only:end -->
+
 ## Contribuir
 
 O desenvolvimento, os testes e o fluxo de release estão no
