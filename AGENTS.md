@@ -135,7 +135,7 @@ make validate
 ```
 
 Encadeia formato, `go vet`, testes, o teste dos stubs, `docs-check`,
-`skills-check`, `agents-check`, `opencli-check`, `web-check` e `build`. O painel web fica em `web/`. O build dele roda com `make web` e grava `internal/web/dist/`, que é versionado e embutido com `go:embed`. Depois de alterar `web/`, rode `make web`. O `make web-check` compara o hash das fontes com o build gravado, sem Bun, e acusa um `dist/` desatualizado. Quem usa o template compila com `go build`, sem Node e sem Bun. Quando o registry
+`skills-check`, `agents-check`, `opencli-check`, `web-check` e `build`. O painel web fica em `web/`. O build dele roda com `make web` e grava `internal/web/dist/`, que é versionado e embutido com `go:embed`. Depois de alterar `web/`, rode `make web`. O `make web-check` compara o hash das fontes com o build gravado e acusa um `dist/` desatualizado. Quem usa o template compila com `go build`, sem depender de runtime JavaScript. Quando o registry
 de commands mudar, rode `make opencli` antes e revise o diff de
 `docs/opencli.json`. Confira `git status --short` ao final e preserve
 mudanças que já existiam.

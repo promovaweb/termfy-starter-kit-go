@@ -18,7 +18,7 @@ Toda alteração publicada sai com versão, changelog, tag e GitHub Release.
 Uma tag publicada nunca é movida. Correção posterior recebe nova versão.
 
 Os binários seguem o nome `<bin>-<sistema>-<arquitetura>`, iguais aos do kit
-em Bun: `linux` e `darwin` em `x64` e `arm64`, e `windows` em `x64`
+em Go: `linux` e `darwin` em `x64` e `arm64`, e `windows` em `x64`
 (sem `windows-arm64`). Eles saem sem compactação, com `CGO_ENABLED=0`, e o
 arquivo `SHA256SUMS` traz o hash de cada um. A configuração fica em
 `.goreleaser.yaml`.

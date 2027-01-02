@@ -393,6 +393,15 @@ func RunInit(root string, opts Options) ([]string, error) {
 			}
 			changed = append(changed, "brand/sponsors/ (removed)")
 		}
+		for _, tplFile := range []string{"COMECE-COM-AGENTE.md", "agent_guide_test.go"} {
+			p := filepath.Join(root, tplFile)
+			if _, err := os.Stat(p); err == nil {
+				if err := os.Remove(p); err != nil {
+					return changed, err
+				}
+				changed = append(changed, tplFile+" (removed)")
+			}
+		}
 		today := time.Now().Format("2006-01-02")
 		changelog := fmt.Sprintf("# Changelog\n\nFormato baseado em Keep a Changelog. Versões seguem SemVer.\n\n## [0.1.0] - %s\n\n### Adicionado\n\n- Projeto criado a partir do Termfy Starter Kit.\n", today)
 		if err := os.WriteFile(filepath.Join(root, "CHANGELOG.md"), []byte(changelog), 0o644); err != nil {

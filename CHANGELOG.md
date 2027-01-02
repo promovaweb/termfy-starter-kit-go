@@ -4,6 +4,13 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [0.6.4] - 2027-01-01
+
+### Adicionado
+
+- **Integração com o Promovaweb Go SDK (`internal/sdkbridge`)**: ponte para `github.com/promovaweb/go-sdk/{identity,tenant,mcp}` (`PrincipalToActor`, `ContextWithPrincipal` *fail-closed* e `RegisterVaultAccounts`/`LoadVaultAccounts` adaptando o cofre cifrado `config.Vault` para `mcp/accounts.Registry`).
+- **Guia para agentes (`COMECE-COM-AGENTE.md`, `README.md` e `agent_guide_test.go`)**: guia operacional na raiz para criar e evoluir projetos Go a partir do template, seção `## Comece com seu agente` no `README.md` (dentro do bloco `template-only`, com blocos completos para criação do binário e para o servidor MCP) e testes automatizados que conferem o tamanho do guia, a URL e os blocos no `README.md` e todos os arquivos/alvos citados no guia. `tools/init` remove `COMECE-COM-AGENTE.md` e `agent_guide_test.go` em projetos derivados.
+
 ## [0.6.3] - 2027-01-01
 
 <!-- resumo -->

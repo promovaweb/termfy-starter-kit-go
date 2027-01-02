@@ -29,7 +29,7 @@ tabela de exit codes.
 - [api-binary.md](api-binary.md): como transformar a documentação de uma API (ou um `openapi.yaml`) num binário com CLI, MCP e painel, a partir de um prompt.
 - [opencli.json](opencli.json): descrição OpenCLI gerada por `make opencli`.
 
-O painel web é o app React de `web/`, compilado só com Go pelo `tools/webbuild` (esbuild e Tailwind standalone) e embutido no binário em `internal/web/dist/`. Quem usa o template compila com `go build`, sem Node e sem Bun. O `make web-check` acusa um `dist/` desatualizado.
+O painel web é o app React de `web/`, compilado só com Go pelo `tools/webbuild` (esbuild e Tailwind standalone) e embutido no binário em `internal/web/dist/`. Quem usa o template compila com `go build`, sem depender de runtime JavaScript. O `make web-check` acusa um `dist/` desatualizado.
 
 ## Documentação embutida
 

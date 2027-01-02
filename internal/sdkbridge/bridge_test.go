@@ -84,9 +84,9 @@ func TestRegisterVaultAccounts(t *testing.T) {
 	)
 
 	v := config.Vault{
-		"@internal.key":  "hidden",
-		"asaas.sandbox":  "key_hmlg_123",
-		"asaas.prod":     "key_prod_456",
+		"@internal.key":   "hidden",
+		"asaas.sandbox":   "key_hmlg_123",
+		"asaas.prod":      "key_prod_456",
 		"other.unrelated": "ignored",
 	}
 

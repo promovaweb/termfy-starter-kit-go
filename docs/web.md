@@ -17,11 +17,11 @@ Nada disso exige banco de dados. Usuários, tokens de API, clientes OAuth e conc
 | `@auth/oauth-grants` | concessões com hashes de access e refresh tokens |
 | `@auth/keys` | chave de assinatura das sessões |
 
-O formato é o mesmo do kit em Bun. Um usuário ou token criado em um kit funciona no outro.
+O formato de usuários e tokens é padronizado e portável entre instâncias do Termfy.
 
 ## Painel embutido
 
-O painel é o mesmo app React do kit em Bun. As fontes ficam em `web/`, com `package.json` e `package-lock.json` próprios. Os tipos da API ficam em `web/lib/api-types.ts`. O título, os links, a versão do rodapé e o nome ao lado do logo vêm de `/api/v1/about`, que lê o `termfy.toml`. O `dist/` embutido não guarda a identidade do binário.
+O painel é um app React embarcado. As fontes ficam em `web/`, com `package.json` e `package-lock.json` próprios. Os tipos da API ficam em `web/lib/api-types.ts`. O título, os links, a versão do rodapé e o nome ao lado do logo vêm de `/api/v1/about`, que lê o `termfy.toml`. O `dist/` embutido não guarda a identidade do binário.
 
 O build de desenvolvimento roda só com Go e grava em `internal/web/dist/`, sem source map:
 
@@ -29,9 +29,9 @@ O build de desenvolvimento roda só com Go e grava em `internal/web/dist/`, sem 
 make web
 ```
 
-O resultado é versionado e entra no binário por `go:embed` em `internal/web/embed.go`. Quem cria um projeto a partir do template compila com `go build`, sem Node e sem Bun. O `init` só renomeia o `web/package.json`. Ele não toca no `dist/`, e o projeto criado abre o painel com o próprio nome sem refazer o build.
+O resultado é versionado e entra no binário por `go:embed` em `internal/web/embed.go`. Quem cria um projeto a partir do template compila com `go build`, sem depender de runtime JavaScript. O `init` só renomeia o `web/package.json`. Ele não toca no `dist/`, e o projeto criado abre o painel com o próprio nome sem refazer o build.
 
-O `tools/webbuild` instala os pacotes do `package-lock.json` conferindo o hash de cada tarball, compila o CSS com o binário standalone oficial do Tailwind e o JavaScript com esbuild, tudo em Go: nem Bun nem Node entram no build. O build grava um hash das fontes de `web/` no `index.html` gerado. A conferência compara esse hash com as fontes atuais:
+O `tools/webbuild` instala os pacotes do `package-lock.json` conferindo o hash de cada tarball, compila o CSS com o binário standalone oficial do Tailwind e o JavaScript com esbuild, tudo em Go. O build grava um hash das fontes de `web/` no `index.html` gerado. A conferência compara esse hash com as fontes atuais:
 
 ```bash
 make web-check

@@ -47,7 +47,7 @@ exit codes. A TUI usa o [Bubble Tea](https://charm.land); o CLI publica sua
 interface no formato [OpenCLI](https://opencli.org); o MCP usa o
 [SDK oficial de Go](https://github.com/modelcontextprotocol/go-sdk).
 
-O modo web entrega o painel embutido, a API em `/api/v1`, o MCP por Streamable HTTP em `/mcp` e o OAuth 2.1 para o ChatGPT e o claude.ai. O painel é o app React de `web/`, embutido no binário. Quem usa o template compila com `go build`, sem Node e sem Bun.
+O modo web entrega o painel embutido, a API em `/api/v1`, o MCP por Streamable HTTP em `/mcp` e o OAuth 2.1 para o ChatGPT e o claude.ai. O painel é o app React de `web/`, embutido no binário. Quem usa o template compila com `go build`, sem depender de runtime JavaScript.
 
 A TUI, que abre com `termfy` sem argumentos:
 
@@ -61,6 +61,34 @@ Todo o código é em inglês: arquivos, identificadores, comentários, mensagens
 commands, options, keys e campos do `--json`. A documentação é em português.
 
 <!-- template-only:start -->
+
+## Comece com seu agente
+
+Copie o bloco abaixo, troque o trecho entre colchetes pelo que você quer fazer e envie ao seu agente de código (Claude Code, Codex, Cursor, Antigravity ou Muse):
+
+```text
+Quero criar um binário Go de terminal neste projeto usando o Termfy Starter Kit da Promovaweb para Go.
+
+O que eu quero fazer: [ESCREVA AQUI, por exemplo: criar o CLI mycli para consultar pedidos da loja com TUI, saída --json e cofre de credenciais]
+
+Antes de escrever código, leia este arquivo inteiro e siga na ordem:
+https://raw.githubusercontent.com/promovaweb/termfy-starter-kit-go/main/COMECE-COM-AGENTE.md
+
+Veja como este projeto é organizado, personalize o template com tools/init, diga quais credenciais preciso criar e onde colocá-las, implemente seguindo CLISPEC.md e specs/, teste com o servidor falso e make validate, e me mostre como usar. Não peça minhas chaves na conversa nem grave chaves no código. Pergunte antes de chamar a API de verdade.
+```
+
+**Para conectar o seu binário Termfy ao assistente de IA (MCP)**
+
+```text
+Quero conectar o meu binário Termfy ao meu assistente de IA usando o servidor MCP embutido do Termfy Starter Kit da Promovaweb para Go.
+
+Antes de escrever código ou configurar o servidor, leia este arquivo inteiro e siga a seção "Servidor MCP e modo Web":
+https://raw.githubusercontent.com/promovaweb/termfy-starter-kit-go/main/COMECE-COM-AGENTE.md
+
+Configure as credenciais no cofre cifrado, suba o servidor MCP em modo somente leitura por padrão (pergunte antes de habilitar operações destrutivas) e me mostre como conectar no meu assistente. Não peça minhas chaves na conversa nem grave chaves no código.
+```
+
+Quer ler o passo a passo completo antes de enviar? Veja [COMECE-COM-AGENTE.md](COMECE-COM-AGENTE.md).
 
 ## Sobre o template
 

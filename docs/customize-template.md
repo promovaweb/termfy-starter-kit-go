@@ -31,7 +31,7 @@ go run ./tools/init --name mycli --no-links
 Sem `--module`, o caminho novo sai de `--repository` ou troca só o último
 trecho do módulo atual pelo nome do binário.
 
-O painel web não guarda a identidade do binário. O título, os links e a versão vêm de `/api/v1/about` em tempo de execução. O `init` renomeia só o nome em `web/package.json` e não toca em `internal/web/dist/`. O projeto criado compila com `go build` e abre o painel com o próprio nome, sem refazer o build web. Para trocar o logo, substitua os arquivos de `web/brand/`, ajuste a paleta em `web/styles/tokens.css` e rode `make web`. Para manter o painel, o `go build` basta e dispensa Node e Bun.
+O painel web não guarda a identidade do binário. O título, os links e a versão vêm de `/api/v1/about` em tempo de execução. O `init` renomeia só o nome em `web/package.json` e não toca em `internal/web/dist/`. O projeto criado compila com `go build` e abre o painel com o próprio nome, sem refazer o build web. Para trocar o logo, substitua os arquivos de `web/brand/`, ajuste a paleta em `web/styles/tokens.css` e rode `make web`. Para manter o painel, o `go build` basta.
 
 Os links da lista `[[links]]` no `termfy.toml` (lista de `label` e `url`,
 apenas com `https://`) aparecem no `about`. Eles são herdados na troca de
